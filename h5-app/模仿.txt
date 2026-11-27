@@ -1,0 +1,335 @@
+https://taisboat.cc/#/```````````````````````````````````````````````````````````````````````````````````
+``````````````````````````````````````````````````````````
+
+
+<view class="" style="margin-top:12px;">
+              <view class="d-flex-between-center px-10 position-relative font-size-22" style="margin: 4px;"
+                    v-for="item in buyList.slice(0,7)">
+
+
+                <text   v-if="currency_name == 'RUSK'"         :style="{color:$downColor}" style="height: 18px;line-height: 18px;">{{
+                    Number(item[0]).toFixed(6)
+                  }}
+                </text>
+                <text   v-else-if="currency_name == 'PEPE' "         :style="{color:$downColor}" style="height: 18px;line-height: 18px;">{{
+                    Number(item[0]).toFixed(8)
+                  }}
+                </text>
+
+                <text v-else :style="{color:$downColor}" style="height: 18px;line-height: 18px;">{{
+                    Number(item[0]).toFixed(6)
+                  }}
+                </text>
+
+
+                <text v-if="currency_name == 'RUSK'|| currency_name == 'DENT' "   style="color: #000000;height: 18px;line-height: 18px;"> {{ Number(item[1]).toFixed(2) }}</text>
+                <text v-else-if="currency_name == 'SHIB' "   style="color: #000000;height: 18px;line-height: 18px;"> {{ Number(item[1]).toFixed(0) }}</text>
+                <text v-else-if="currency_name == 'PEPE' "   style="color: #000000;height: 18px;line-height: 18px;"> {{ Number(0.000000001*item[1]).toFixed(2) }}B</text>
+                <text v-else  style="color: #000000;height: 18px;line-height: 18px;"> {{ Number(item[1]).toFixed(5) }}</text>
+
+
+                <view class="position-absolute opacity-20"
+                      style="top: 0;bottom: 0;right: 0;height: 18px;line-height: 18px;"
+                      :style="{background:$downColor,width:(item[1]/buyListCount*100*10+'%')}"></view>
+
+
+              </view>
+            </view>
+            <view>
+              <text class="d-block font-size-28 mr-12 font-weight-bold" style="margin-top: 8px;text-align: center"
+                    :style="{color:$utils.getColor(symbolQuotation.change)}">
+                {{ symbolQuotation.now_price | setPrecision(8) }}
+              </text>
+            </view>
+            <view class="" style="margin-top: 12px;">
+              <view class="d-flex-between-center px-10 position-relative font-size-22" style="margin: 4px;"
+                    v-for="item in buyList.slice(1,8)">
+
+                <text v-if="currency_name == 'RUSK' "  :style="{color:$upColor}" style="height: 18px;line-height: 18px;">{{
+                    Number(item[0]).toFixed(6)
+                  }}
+                </text>
+                <text v-else-if="currency_name == 'PEPE' "  :style="{color:$upColor}" style="height: 18px;line-height: 18px;">{{
+                    Number(item[0]).toFixed(8)
+                  }}
+                </text>
+                <text  v-else   :style="{color:$upColor}" style="height: 18px;line-height: 18px;">{{
+                    Number(item[0]).toFixed(6)
+                  }}
+                </text>
+
+
+                <text v-if="currency_name == 'RUSK' " style="color: #000000;height: 18px;line-height: 18px;">{{ Number(item[1]).toFixed(2) }}</text>
+                <text v-else-if="currency_name == 'SHIB' " style="color: #000000;height: 18px;line-height: 18px;">{{ Number(item[1]).toFixed(0) }}</text>
+                <text v-else-if="currency_name == 'PEPE' "   style="color: #000000;height: 18px;line-height: 18px;"> {{ Number(0.000000001*item[1]).toFixed(2) }}B</text>
+                <text v-else  style="color: #000000;height: 18px;line-height: 18px;">{{ Number(item[1]).toFixed(5) }}</text>
+
+
+
+
+
+                <view class="position-absolute opacity-20"
+                      style="top: 0;bottom: 0;right: 0;height: 18px;line-height: 18px;"
+                      :style="{background:$upColor,width:(item[1]/sellListCount*100*10+'%')}"></view>
+              </view>
+            </view>
+
+
+
+let vo={id:0,text:item.name};
+
+http://h5.ymkuzhan.com/#/pages/market/market
+
+
+
+
+`${tabURL}?from=index&currency_name=${item.currencyName}&legal_name=USDT&currency_id=${item.id}`
+
+
+
+
+
+
+
+
+
+
+D:\RCE\HCCoin\hccoin-h5\static\hc\sec.png
+
+
+#c5ff30
+
+[data-v-6c63adfb] .el-slider__stop
+
+https://wwew.imxlc.com
+交易员，c2c商家：abc202201tatq@gmail.com  111111
+普通用户: 472504519@qq.com
+
+https://admin.wwew.imxlc.com/
+admin   123456
+<template>
+  <div>
+    <p v-if="isNumber(value)">{{ value }} 是一个数字</p>
+    <p v-else>{{ value }} 不是一个数字</p>
+  </div>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      value: '123' // 这里只是一个示例，可以是数字或字符串
+    };
+  },
+  computed: {
+    isNumber() {
+      return (value) => !isNaN(value) && !isNaN(parseFloat(value));
+    }
+  }
+};
+</script>
+
+apiUrl:https://wwew.imxlc.com/market/binance/redis/getLatestQuotation?coin=xrt
+2025-03-27T11:40:03.741+08:00  INFO 19942 --- [user] [http-nio-6010-exec-4] com.e4.service.MemberWalletService       : 币种
+
+
+
+<view class="d-grid-columns-2" style="margin-top: 7px;border: 1px solid #f1f1f1;">
+              <view class="btn btn1" :class="buyDirection == 0 ? 'active' : 'inActiveBtn'" @click="buyDirection=0;"
+                    style="height: 30px;line-height: 30px;">
+                <text class="d-block">{{ $t('transaction.buy') }}</text>
+              </view>
+              <view class="btn btn2" :class="buyDirection == 1 ? 'active' : 'inActiveBtn'" @click="buyDirection=1"
+                    style="height: 30px;line-height: 30px;">
+                <text class="d-block">{{ $t('transaction.sell') }}</text>
+              </view>
+            </view>
+
+
+
+
+
+
+io/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.149 (Emitted value instead of an instance of Error) <v-uni-text v-for="item in timeList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.149 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.149 (Emitted value instead of an instance of Error) <v-uni-text v-for="item in timers">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.149 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.149 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in buyList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.149 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.149 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in buyList.slice(0,10)">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.149 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.149 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in buyList.slice(0,6)">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.149 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.149 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in closedList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.149 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.149 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in coinTradeHistoryList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.149 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.149 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in coinTradeList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.149 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in currentList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in czRewardList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in entrustList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in favorList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in forexList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in forms">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in goldList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in historyEntrustList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in historyList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in historyOrder">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in ieoList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in invest">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in list">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in menuList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in news">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in newsList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in positionList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in quotation">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in quotationList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in quotationNav">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in sellList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in sellList.slice(0,10)">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.150 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in sellList.slice(0,6)">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.150 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.151 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in showList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.151 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.151 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in spotAssetsList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.151 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.151 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in stockList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.151 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.151 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in subNav">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.151 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.151 (Emitted value instead of an instance of Error) <v-uni-view v-for="item in swapAssetsList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.151 Module Warning (from ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js):
+01:37:05.151 (Emitted value instead of an instance of Error) <v-uni-view v-for="itemC in tradeList">: component lists rendered with v-for should have explicit keys. See https://vuejs.org/guide/list.html#key for more info.
+01:37:05.151 Module Warning (from ./node_modules/postcss-loader/src/index.js):
+01:37:05.151 Warning
+01:37:05.151 (3086:3) You should write display: flex by final spec instead of display: box
+01:37:05.151 Module Warning (from ./node_modules/postcss-loader/src/index.js):
+01:37:05.151 Warning
+01:37:05.151 (3087:3) You should write display: flex by final spec instead of display: box
+01:37:05.151 Module Warning (from ./node_modules/postcss-loader/src/index.js):
+01:37:05.151 Warning
+01:37:05.151 (3092:3) You should write display: flex by final spec instead of display: box
+01:37:05.151 Module Warning (from ./node_modules/postcss-loader/src/index.js):
+01:37:05.151 Warning
+01:37:05.151 (3096:3) You should write display: flex by final spec instead of display: box
+01:37:05.151 Module Warning (from ./node_modules/postcss-loader/src/index.js):
+01:37:05.151 Warning
+01:37:05.151 (3097:3) You should write display: flex by final spec instead of display: box
+01:37:05.151 Module Warning (from ./node_modules/postcss-loader/src/index.js):
+01:37:05.151 Warning
+01:37:05.151 (3102:3) You should write display: flex by final spec instead of display: box
+01:37:05.151 Module Warning (from ./node_modules/postcss-loader/src/index.js):
+01:37:05.151 Warning
+01:37:05.151 (3106:3) You should write display: flex by final spec instead of display: box
+01:37:05.151 Module Warning (from ./node_modules/postcss-loader/src/index.js):
+01:37:05.151 Warning
+01:37:05.151 (3107:3) You should write display: flex by final spec instead of display: box
+01:37:05.151 Module Warning (from ./node_modules/postcss-loader/src/index.js):
+01:37:05.151 Warning
+01:37:05.151 (3112:3) You should write display: flex by final spec instead of display: box
+01:37:05.151 Module Warning (from ./node_modules/postcss-loader/src/index.js):
+01:37:05.151 Warning
+01:37:05.151 (3116:3) You should write display: flex by final spec instead of display: box
+01:37:05.151 Module Warning (from ./node_modules/postcss-loader/src/index.js):
+01:37:05.151 Warning
+01:37:05.151 (3117:3) You should write display: flex by final spec instead of display: box
+01:37:05.151 Module Warning (from ./node_modules/postcss-loader/src/index.js):
+01:37:05.151 Warning
+0
+
+ http://h5.ise-ex.com/#/
+cardFn(){
+      this.zyzs0= !this.zyzs0;
+    },
+    alipayFn(){
+      this.zyzs1= !this.zyzs1;
+    },
+    wxFn(){
+      this.zyzs2= !this.zyzs2;
+    },
+
+uc/order/getPositionList?status=1&symbol=AUDUSD&pageNo=1&pageSize=100
+
+
+https://wwew.imxlc.com/#/   ucoin2025@gmail.com  密码  111111 交易密码 222222
+                          个人用户：  testA@qq.com  密码  111111 交易密码 222222
+
+
+ let item={text:"USDT",id:23};
+
+ {{fromAccount.text}}
+
+ this.accounts = assetsType.map(item=>{
+       item.text = item.type
+       return item
+     })
+
+     let assetsType = [
+           {
+             id: 1,
+             name: 'legal',
+             type: this.$t('assets.fundingAccount'),
+           },
+           {
+             id: 2,
+             name: 'change',
+             type: this.$t('assets.spotAccount'),
+           }, {
+             id: 3,
+             name: 'lever',
+             type: this.$t('assets.futuresAccount'),
+           }, {
+             id: 4,
+             name: 'micro',
+             type: this.$t('assets.optionsAccount'),
+           },
+
+           {
+             id: 5,
+             name: 'earn',
+             type: this.$t('assets.earnAccount'),
+           },
+         ]
+
+
+<text class="font-weight-bold" style="color: #000;"  v-if="buyType == 0 ">{{ number  }}&nbsp;USDT</text>
+              <text class="font-weight-bold" style="color: #000;"  v-if="buyType == 1 ">{{ number*price2  }}&nbsp;USDT</text>
+
+
+<view class="d-grid-columns-2" style="margin-top: 7px;border: 1px solid #f1f1f1;">
+              <view class="btn btn1" :class="buyDirection == 0 ? 'active' : 'inActiveBtn'" @click="buyDirection=0"
+                    style="height: 30px;line-height: 30px;">
+                <text class="d-block">{{ $t('transaction.buy') }}</text>
+              </view>
+              <view class="btn btn2" :class="buyDirection == 1 ? 'active' : 'inActiveBtn'" @click="buyDirection=1"
+                    style="height: 30px;line-height: 30px;">
+                <text class="d-block">{{ $t('transaction.sell') }}</text>
+              </view>
+            </view>
+
+
+http://localhost:8080/#/pages/usdgold?from=market&currency_name=GOLD&legal_name=GOLD&currency_id=410

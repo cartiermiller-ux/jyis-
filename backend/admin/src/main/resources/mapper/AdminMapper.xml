@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.AdminMapper">
+    <resultMap type="com.e4.entity.Admin" id="WalletLogResult">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="googleKey" column="googleKey"/>
+        <result property="mobilePhone" column="mobile_phone"/>
+
+        <result property="remark" column="remark"/>
+        <result property="createDate" column="create_date"/>
+    </resultMap>
+    <resultMap type="java.lang.Integer" id="count">
+        <result column="total"/>
+    </resultMap>
+
+    <select id="selectPage" resultMap="WalletLogResult">
+        SELECT a.*
+        FROM admin a
+
+        order by id asc
+        LIMIT ${pageSize * (pageNo-1)},${pageSize}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM admin a
+
+    </select>
+</mapper>

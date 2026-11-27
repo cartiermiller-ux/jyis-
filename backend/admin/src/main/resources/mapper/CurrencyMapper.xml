@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.CurrencyMapper">
+
+
+    <select id="selectPage" resultType="com.e4.entity.Currencys">
+        SELECT a.*
+        FROM currency a
+        <where>
+            <if test="id != null and id &gt;0 ">
+                and a.id = #{id}
+            </if>
+            <if test="name != null">
+                and a.name = #{name}
+            </if>
+        and a.id not in (101,102,888,81,82,84)
+
+        </where>
+        order by a.sort
+        LIMIT ${pageSize * (pageNo-1)},${pageSize}
+    </select>
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM currency a
+        <where>
+            <if test="id != null and id &gt;0 ">
+                and a.id = #{id}
+            </if>
+            <if test="name != null">
+                and a.name = #{name}
+            </if>
+            and a.id not in (101,102,888,81,82,84)
+        </where>
+    </select>
+
+
+
+
+
+</mapper>

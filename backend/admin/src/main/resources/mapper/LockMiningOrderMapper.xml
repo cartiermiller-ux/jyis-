@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.LockMiningOrderMapper">
+
+
+    <select id="selectPage" resultType="com.e4.entity.LockMiningOrder">
+        SELECT a.id, a.*
+        FROM lock_mining_order a
+        <where>
+            <if test="account != null ">
+                AND a.member_account like concat('%', #{account}, '%')
+            </if>
+        </where>
+        order by create_date desc
+        LIMIT ${pageSize * (pageNo-1)},${pageSize}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM lock_mining_order a
+        <where>
+            <if test="account != null ">
+                AND a.member_account like concat('%', #{account}, '%')
+            </if>
+        </where>
+    </select>
+</mapper>

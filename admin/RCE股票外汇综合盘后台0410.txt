@@ -1,0 +1,9 @@
+
+http://127.0.0.1/admin/platformWallet/save?minVal=30&status=1&id=2&name=USDT&tokenAddress=44444&chainName=Test&remark=TRC20&tokenAddress1=222&chainName1=111&tokenAddress2=444&chainName2=333&tokenAddress3=666&chainName3=55
+请求方法:
+POST
+
+
+https://rceexchange.co/#/pages/spot
+
+文件上传成功=======>>>>>>>upload/2025-04-02/1743604941107.png

@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: cloud
+server:
+  port: 7001
+
+logging:
+  file:
+    path: D:\76483\java\cloud\logs
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    fetch-registry: false    #如果fetch-registry为false, 则表示自己为注册中心
+    register-with-eureka: false  #表示是否向eureka注册中心注册自己
+    service-url:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka   # 服务地址

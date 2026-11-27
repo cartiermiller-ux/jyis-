@@ -1,0 +1,115 @@
+<u-popup v-model="showUpdate" border-radius="30" length="500" :mask-close-able="false">
+			<view class="update overflow-hidden position-relative">
+				<view class="d-flex justify-content-center align-items-center update-bg">
+					<image src="../../static/image/icon/update.png" style="width: 74rpx;height: 70rpx;"></image>
+					<text class="font-size-34 text-white ml-20">发现新版本</text>
+				</view>
+				<view class="mx-40 my-30 font-size-22">
+					<text class="d-block py-3">1.修复了一些BUG；</text>
+					<text class="d-block py-3">2.优化了一部分页面；</text>
+				</view>
+				<view class="buttons">
+					<u-line-progress active-color="#ef324c" class="mb-20" :percent="downProgress" v-if="downProgress"></u-line-progress>
+					<view class="d-flex justify-content-between" v-else>
+						<button class="btn btn1" @click="showUpdate = false">下次提示</button>
+						<button class="btn btn2" @click="downFile">立即更新</button>
+					</view>
+					<view v-if="downProgress == 100">
+						<button class="btn btn2" style="width: 100%;" @click="downInstall">立即安装</button>
+					</view>
+				</view>
+
+			</view>
+		</u-popup>
+
+
+
+
+		<template>
+          <view>
+            <!-- H5平台显示下载条 -->
+            <view v-if="isH5" class="download-bar">
+              <text>立即下载APP，体验更多功能</text>
+              <button @click="downloadApp">立即下载</button>
+              <view class="close-btn" @click="closeBar">×</view>
+            </view>
+
+            <!-- 页面其他内容 -->
+            <view class="content">
+              <!-- 你的页面内容 -->
+            </view>
+          </view>
+        </template>
+
+        <script>
+        export default {
+          data() {
+            return {
+              isH5: false,
+              showBar: true
+            }
+          },
+          onLoad() {
+            // 判断运行平台
+            #ifdef H5
+            this.isH5 = true
+            #endif
+          },
+          methods: {
+            downloadApp() {
+              // 根据设备类型跳转不同下载地址
+              const ua = navigator.userAgent.toLowerCase()
+              if (/iphone|ipad|ipod/.test(ua)) {
+                window.location.href = 'https://apps.apple.com/your-app-id'
+              } else if (/android/.test(ua)) {
+                window.location.href = 'https://your-domain.com/your-app.apk'
+              }
+            },
+            closeBar() {
+              this.showBar = false
+              // 可以存储到本地，避免重复显示
+              uni.setStorageSync('hideDownloadBar', true)
+            }
+          }
+        }
+        </script>
+
+        <style>
+        /* H5平台专属样式 */
+        /* #ifdef H5 */
+        .download-bar {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 50px;
+          background-color: #ff5a5f;
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 15px;
+          z-index: 9999;
+          box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .download-bar button {
+          background-color: white;
+          color: #ff5a5f;
+          border: none;
+          padding: 5px 10px;
+          border-radius: 4px;
+          font-size: 14px;
+        }
+
+        .close-btn {
+          font-size: 20px;
+          margin-left: 10px;
+          cursor: pointer;
+        }
+
+        .content {
+          margin-top: 50px; /* 为下载条留出空间 */
+        }
+        /* #endif */
+        </style>

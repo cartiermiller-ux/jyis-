@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.WithdrawRecordMapper">
+
+
+    <select id="selectPage" resultType="com.e4.entity.WithdrawRecord">
+        SELECT a.*
+        FROM withdraw_record a
+        <where>
+            <if test="memberId != null and memberId &gt; 0">
+                and a.member_id = #{memberId}
+            </if>
+            <if test="account != null">
+                and a.account = #{account}
+            </if>
+            <if test="orderNo != null">
+                and a.order_no = #{orderNo}
+            </if>
+
+        </where>
+        order by a.id desc
+    </select>
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM withdraw_record a
+        <where>
+            <if test="memberId != null and memberId &gt; 0">
+                and a.member_id = #{memberId}
+            </if>
+            <if test="account != null">
+                and a.account = #{account}
+            </if>
+            <if test="orderNo != null">
+                and a.order_no = #{orderNo}
+            </if>
+        </where>
+    </select>
+
+
+
+
+
+</mapper>

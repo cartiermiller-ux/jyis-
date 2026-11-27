@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.MemberMapper">
+    <resultMap type="com.e4.entity.Member" id="MemberResult">
+        <id property="id" column="id"/>
+        <result property="email" column="email"/>
+        <result property="ip" column="ip"/>
+        <result property="status" column="status"/>
+        <result property="leverage" column="leverage"/>
+        <result property="balance" column="balance"/>
+        <result property="password" column="password"/>
+        <result property="registrationTime" column="registration_time"/>
+    </resultMap>
+    <resultMap type="java.lang.Integer" id="count">
+        <result column="total"/>
+    </resultMap>
+
+    <select id="selectPage" resultMap="MemberResult">
+        SELECT a.id, a.email, a.ip, a.leverage, a.balance, a.registration_time, a.status,a.memo,a.last_login_time,total_profit_loss
+        FROM t_member a
+        <where>
+            <if test="email != null and email != ''">
+                AND a.email like concat('%', #{email}, '%')
+            </if>
+            <if test="memberType == 1 ">
+                AND a.c2c_merchant = 0 and  a.future_trader = 0 and  a.forex_trader =0
+            </if>
+            <if test="memberType == 2 ">
+                AND a.c2c_merchant = 1
+            </if>
+            <if test="memberType == 3 ">
+                AND ( a.future_trader = 1 or a.forex_trader =1 )
+            </if>
+
+
+
+        </where>
+        order by registration_time desc
+        LIMIT ${pageSize * (pageNo-1)},${pageSize}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM t_member a
+        <where>
+            <if test="email != null and email != ''">
+                AND a.email like concat('%', #{email}, '%')
+            </if>
+
+            <if test="memberType == 1 ">
+                AND a.c2c_merchant =0  and  a.future_trader = 0 and  a.forex_trader =0
+            </if>
+
+            <if test="memberType == 2 ">
+                AND a.c2c_merchant = 1
+            </if>
+            <if test="memberType == 3 ">
+                AND ( a.future_trader = 1 or a.forex_trader =1 )
+            </if>
+        </where>
+    </select>
+
+
+</mapper>

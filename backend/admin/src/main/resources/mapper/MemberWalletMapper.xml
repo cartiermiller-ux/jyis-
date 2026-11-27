@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.MemberWalletMapper">
+
+
+    <select id="selectPage" resultType="com.e4.entity.MemberWallet">
+        SELECT a.*
+        FROM member_wallet a
+        <where>
+            <if test="memberId != null and memberId &gt; 0 ">
+                and a.member_id = #{memberId}
+            </if>
+            <if test="coinname != null">
+                and a.coinname = #{coinname}
+            </if>
+
+        </where>
+        order by a.id desc
+        LIMIT ${pageSize * (pageNo-1)},${pageSize}
+    </select>
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM member_wallet a
+        <where>
+            <if test="memberId != null and memberId &gt; 0 ">
+                and a.member_id = #{memberId}
+            </if>
+            <if test="coinname != null">
+                and a.coinname = #{coinname}
+            </if>
+        </where>
+    </select>
+
+
+
+
+
+</mapper>

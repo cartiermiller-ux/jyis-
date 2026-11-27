@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.ExchangeCoinMapper">
+    <select id="selectSpotCoinPage" resultType="com.e4.entity.ExchangeCoin">
+        SELECT a.*
+        FROM exchange_coin a
+        <where>
+
+            <if test="symbol != null ">
+                and a.symbol like concat('%', #{symbol}, '%')
+            </if>
+
+
+            <if test="status != null and status != -1 ">
+                and a.enable = #{status}
+            </if>
+
+
+        </where>
+        order by a.create_date desc
+    </select>
+</mapper>

@@ -1,0 +1,385 @@
+<template>
+  <div class="system-dic-container layout-padding">
+    <el-card shadow="hover" class="layout-padding-auto">
+      <div>
+
+
+        <el-row :gutter="35">
+
+          <span style="margin-left: 0px;">合约交易对:</span>
+          <el-select v-model="searchForm.contractId" placeholder="请选择交易对" size="default" style="width: 150px;margin-left: 10px;"
+                     class="m-2">
+            <el-option
+                key=""
+                label="请选择交易对"
+                value=""
+            />
+            <el-option
+                v-for="item in coinList"
+                :key="item.id"
+                :label="item.symbol"
+                :value="item.id"
+            />
+          </el-select>
+
+          <span style="margin-left: 15px;">委托分类:</span>
+          <el-select v-model="searchForm.entrustType" placeholder="请选择交易对" size="default" style="width: 150px;margin-left: 10px;"
+                     class="m-2">
+            <el-option
+                v-for="item in entrustTypeList"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id"
+            />
+          </el-select>
+          <span style="margin-left: 15px;">委托方向:</span>
+          <el-select v-model="searchForm.direction" placeholder="请选择委托方向" size="default" style="width: 150px;margin-left: 10px;"
+                     class="m-2">
+            <el-option
+                key=""
+                label="请选择委托方向"
+                value=""
+            />
+            <el-option
+                key="0"
+                label="多单"
+                value="0"/>
+            <el-option
+                key="1"
+                label="空单"
+                value="1"/>
+          </el-select>
+
+          <span style="margin-left: 15px;">委托类型:</span>
+          <el-select v-model="searchForm.type" placeholder="请选择委托类型" size="default" style="width: 150px;margin-left: 10px;"
+                     class="m-2">
+            <el-option
+                key=""
+                label="请选择委托类型"
+                value=""
+            />
+            <el-option
+                key="0"
+                label="市价委托"
+                value="0"/>
+            <el-option
+                key="1"
+                label="限价委托"
+                value="1"/>
+            <el-option
+                key="1"
+                label="计划委托"
+                value="2"/>
+          </el-select>
+
+
+
+          <span style="margin-left: 15px;">是否计划委托:</span>
+          <el-select v-model="searchForm.isBlast" placeholder="请选择是否计划委托" size="default" style="width: 150px;margin-left: 10px;"
+                     class="m-2">
+            <el-option
+                key=""
+                label="请选择是否计划委托"
+                value=""
+            />
+            <el-option
+                key="0"
+                label="否"
+                value="0"/>
+            <el-option
+                key="1"
+                label="是"
+                value="1"/>
+          </el-select>
+
+          <span style="margin-left: 15px;">是否爆仓单:</span>
+          <el-select v-model="searchForm.isBlast" placeholder="请选择是否爆仓单" size="default" style="width: 150px;margin-left: 10px;"
+                     class="m-2">
+            <el-option
+                key=""
+                label="请选择是否爆仓单"
+                value=""
+            />
+            <el-option
+                key="0"
+                label="否"
+                value="0"/>
+            <el-option
+                key="1"
+                label="是"
+                value="1"/>
+          </el-select>
+        </el-row>
+
+        <el-row :gutter="35" style="margin-top: 5px;">
+
+          <span style="margin-left: 15px;">委托状态:</span>
+          <el-select v-model="searchForm.isBlast" placeholder="请选择委托状态" size="default" style="width: 150px;margin-left: 10px;"
+                     class="m-2">
+            <el-option
+                key=""
+                label="请选择委托状态"
+                value=""
+            />
+            <el-option
+                key="0"
+                label="委托中"
+                value="0"/>
+            <el-option
+                key="1"
+                label="已撤销"
+                value="1"/>
+            <el-option
+                key="2"
+                label="委托失败"
+                value="2"/>
+            <el-option
+                key="3"
+                label="委托成功"
+                value="3"/>
+          </el-select>
+          <el-input size="default" placeholder="用户ID" style="max-width: 180px;margin-left: 10px;" v-model="searchForm.memberId"  class="m-2"> </el-input>
+
+          <el-input size="default" placeholder="用户手机号" style="max-width: 180px;margin-left: 10px;" v-model="searchForm.phone"  class="m-2"> </el-input>
+          <el-input size="default" placeholder="用户邮箱" style="max-width: 180px;margin-left: 10px;" v-model="searchForm.email"  class="m-2"> </el-input>
+
+          <el-input size="default" placeholder="合约收益大于" style="max-width: 180px;margin-left: 10px;" v-model="searchForm.profitAndLoss"  class="m-2"> </el-input>
+          <el-input size="default" placeholder="委托量大于" style="max-width: 180px;margin-left: 10px;" v-model="searchForm.volume"  class="m-2"> </el-input>
+
+          <!--            <el-date-picker-->
+          <!--                v-model="searchForm.startTime"-->
+          <!--                type="daterange"-->
+          <!--                style="width: 240px;padding-bottom: -10px;"-->
+          <!--                range-separator="-"-->
+
+          <!--                start-placeholder="起始日期"-->
+          <!--                end-placeholder="结束日期"-->
+          <!--                size="default"-->
+          <!--            />-->
+
+
+
+          <el-button size="default" type="primary" class="ml10" style="margin-left: 5px;" @click="getPage()">
+            <el-icon>
+              <ele-Search/>
+            </el-icon>
+            查询
+          </el-button>
+
+          <el-button size="default" type="info" class="ml10"> 重置</el-button>
+
+        </el-row>
+
+      </div>
+
+
+
+
+
+      <el-table :data="state.tableData.data" v-loading="state.tableData.loading" style="width: 100%">
+
+
+        <el-table-column prop="id" label="ID" show-overflow-tooltip align="center"></el-table-column>
+        <el-table-column prop="memberId" label="用户ID" show-overflow-tooltip align="center">
+          <template #default="scope">
+            {{ scope.row.memberId }}
+
+          </template>
+        </el-table-column>
+        <el-table-column prop="userIdentify" label="手机号" show-overflow-tooltip align="center" width="100px">
+        </el-table-column>
+        <el-table-column prop="levelOne" label="一级邀请" show-overflow-tooltip align="center" width="100px">
+
+        </el-table-column>
+
+        <el-table-column prop="levelTwo" label="二级邀请" show-overflow-tooltip width="150px" align="center">
+
+        </el-table-column>
+        <el-table-column prop="estimatedReward" label="返佣折合" show-overflow-tooltip width="150px" align="center">
+        </el-table-column>
+        <el-table-column prop="extraReward" label="额外奖励" show-overflow-tooltip width="150px" align="center">
+        </el-table-column>
+
+
+      </el-table>
+      <el-pagination
+          @size-change="onHandleSizeChange"
+          @current-change="onHandleCurrentChange"
+          class="mt15"
+          :pager-count="5"
+          :page-sizes="[10, 20, 30]"
+          v-model:current-page="state.tableData.param.pageNum"
+          background
+          v-model:page-size="state.tableData.param.pageSize"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="state.tableData.total"
+      >
+      </el-pagination>
+    </el-card>
+    <DicDialog ref="dicDialogRef" @refresh="getPage()"/>
+  </div>
+</template>
+
+<script setup lang="ts" name="inviteRankList">
+import {defineAsyncComponent, reactive, onMounted, ref} from 'vue';
+import {ElMessageBox, ElMessage} from 'element-plus';
+import {useInvitationApi} from '/@/api/invitation';
+import dtime from 'time-formater'
+import { formatDate } from '/@/utils/formatTime';
+import {Session} from "/@/utils/storage";
+// 引入组件
+const DicDialog = defineAsyncComponent(() => import('/@/views/swap/addSwapCoin.vue'));
+
+// 定义变量内容
+const dicDialogRef = ref();
+const seconds = ref("");
+const statusId = ref("");
+const entrustTypeList = [{id: "", name: "请选择委托分类"}, {id: 0, name: "开仓"}, {id: 1, name: "平仓"}];
+
+const state = reactive<SysDicState>({
+  tableData: {
+    data: [],
+    total: 0,
+    loading: false,
+    param: {
+      pageNum: 1,
+      pageSize: 10,
+    },
+  },
+});
+let coinList=reactive([]);
+let searchForm= reactive({
+  rankType: 0,
+  mobilePhone: null,
+  pageNumber: null,
+  pageNo: state.tableData.param.pageNum,
+  pageSize: state.tableData.param.pageSize
+});
+
+
+const getPage = () => {
+  state.tableData.loading = true;
+  useInvitationApi().inviteRankList(searchForm).then(res => {
+    let data = res.data.content;
+    let count = res.data.totalElements;
+    state.tableData.data = data;
+    for (let i = 0; i < data.length; i++) {
+      data[i].index = i + 1;
+    }
+
+    state.tableData.total = count;
+    setTimeout(() => {
+      state.tableData.loading = false;
+    }, 0);
+
+
+  }).catch(err => {
+
+  })
+}
+// 初始化表格数据
+const getTableData = () => {
+  state.tableData.loading = true;
+  const data = [];
+  for (let i = 0; i < 2; i++) {
+    data.push({
+      dicName: i === 0 ? '角色标识' : '用户性别',
+      fieldName: i === 0 ? 'SYS_ROLE' : 'SYS_UERINFO',
+      describe: i === 0 ? '这是角色字典' : '这是用户性别字典',
+      status: true,
+      createTime: new Date().toLocaleString(),
+      list: [],
+    });
+  }
+  state.tableData.data = data;
+  state.tableData.total = state.tableData.data.length;
+  // setTimeout(() => {
+  //   state.tableData.loading = false;
+  // }, 0);
+  state.tableData.loading = false;
+};
+// 打开新增字典弹窗
+const onOpenAddDic = (type: string) => {
+  dicDialogRef.value.openDialog(type);
+};
+// 打开修改字典弹窗
+const onOpenEditDic = (type: string, row: RowDicType) => {
+  dicDialogRef.value.openDialog(type, row);
+};
+
+const onRowDel = (row: RowDicType) => {
+  ElMessageBox.confirm(`此操作将永久删除这条记录吗，是否继续?`, '提示', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning',
+  }).then(() => {
+    deleteFn(row.id);
+
+
+  })
+      .catch(() => {
+      });
+};
+const deleteFn = (id: number) => {
+  useOptionApi().delOptionConfig({
+    "id": id,
+  }).then(res => {
+    console.log(JSON.stringify(res));
+    if (res.code == 0) {
+      ElMessage.success("删除成功");
+      setTimeout(() => {
+        getPage();
+      }, 500);
+    }
+
+  }).catch(err => {
+
+  })
+}
+
+// 分页改变
+const onHandleSizeChange = (val: number) => {
+  state.tableData.param.pageSize = val;
+  getPage();
+};
+// 分页改变
+const onHandleCurrentChange = (val: number) => {
+  state.tableData.param.pageNum = val;
+  getPage();
+
+};
+// 页面加载时
+onMounted(() => {
+
+
+  getPage();
+
+});
+</script>
+<style scoped>
+.demo-date-picker {
+  display: flex;
+  flex-direction: row-reverse;
+  width: 100%;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.demo-date-picker .block {
+  padding: 30px 0;
+  text-align: center;
+  border-right: solid 1px var(--el-border-color);
+  flex: 1;
+}
+
+.demo-date-picker .block:last-child {
+  border-right: none;
+}
+
+.demo-date-picker .demonstration {
+  display: block;
+  color: var(--el-text-color-secondary);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+</style>

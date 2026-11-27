@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.PositionMapper">
+    <resultMap type="com.e4.entity.Position" id="PositionResult">
+        <id property="id" column="id"/>
+        <result property="symbol" column="symbol"/>
+        <result property="createDate" column="create_date"/>
+        <result property="createTime" column="create_time"/>
+        <result property="leverage" column="leverage"/>
+        <result property="direction" column="direction"/>
+        <result property="entrustPrice" column="entrust_price"/>
+        <result property="volume" column="volume"/>
+
+        <result property="login" column="login"/>
+        <result property="profitAndLoss" column="profit_and_loss"/>
+
+        <result property="status" column="status"/>
+    </resultMap>
+    <resultMap type="java.lang.Integer" id="count">
+        <result column="total"/>
+    </resultMap>
+
+    <select id="selectPage" resultMap="PositionResult">
+        SELECT a.*
+        FROM t_position a
+        <where>
+            <if test="login != null and login.length !=0">
+                AND a.login = #{login}
+            </if>
+            <if test="winLose == 1 ">
+                AND a.profit_and_loss &gt; 0
+            </if>
+            <if test="winLose == -1 ">
+                AND a.profit_and_loss &lt; 0
+            </if>
+        </where>
+        order by create_date desc
+        LIMIT ${pageSize * (pageNo-1)},${pageSize}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM t_position a
+        <where>
+            <if test="login != null and login.length !=0">
+                AND a.login = #{login}
+            </if>
+            <if test="winLose == 1 ">
+                AND a.profit_and_loss &gt; 0
+            </if>
+            <if test="winLose == -1 ">
+                AND a.profit_and_loss &lt; 0
+            </if>
+        </where>
+    </select>
+</mapper>

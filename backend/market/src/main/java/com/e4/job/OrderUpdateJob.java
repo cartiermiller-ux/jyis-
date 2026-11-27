@@ -1,0 +1,314 @@
+package com.e4.job;
+
+
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.e4.entity.MemberWalletOption;
+import com.e4.service.UserService;
+import com.e4.utils.HttpClientUtil;
+import com.e4.vo.ForexVO;
+import com.e4.vo.SecondOrderVO;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
+
+@Slf4j
+@Component
+public class OrderUpdateJob {
+
+
+
+    @Resource
+    private RedisTemplate redisTemplate;
+
+
+
+    @Resource
+    private UserService userService;
+
+    // 1秒检查一次超时订单
+    @Scheduled(fixedRate = 1000)
+    public void autoCancelOrder(){
+        //log.info("Log20250131**定时器处理秒合约订单结算开始...");
+        try {
+
+            ValueOperations valueOperations = redisTemplate.opsForValue();
+
+            long now = Instant.now().toEpochMilli();
+            List<Long> secondOrderIds = redisTemplate.opsForList().range("secondOrderIds", 0, -1);
+            if (secondOrderIds != null && secondOrderIds.size() > 0) {
+                //log.info("Log20250131**定时器处理秒合约订单结算#############待处理订单==>" + secondOrderIds.size());
+            } else {
+                //log.info("Log20250131.**定时器处理秒合约订单结算#############待处理订单==>0 ");
+            }
+            if (secondOrderIds != null && secondOrderIds.size() > 0) {
+                for (Long secondOrderId : secondOrderIds) {
+
+                    //log.info("定时器处理秒合约订单结算#############订单ID==> " + secondOrderId);
+                    Object obj = valueOperations.get(secondOrderId);
+                    if (obj != null) {
+                        SecondOrderVO vo = (SecondOrderVO) obj;
+                        long endTime = vo.getEndTime();
+                        //log.info("定时器处理秒合约订单结算#############订单endTime==> " + endTime+"  now==>"+now);
+
+                        if (now >= endTime) {
+                            try {
+                                //处理具体盈亏
+                                String coinName = vo.getCoinName();
+                                coinName = coinName.toLowerCase();
+                                Integer category = vo.getCategory();//0:虚拟币 1：股票外汇
+
+                                //log.info("定时器处理秒合约订单结算#############订单category==> " + category);
+                                if (category == 0) {
+
+                                    BigDecimal close = this.getCoinClose(coinName);
+                                    //log.info("定时器处理秒合约订单结算#############订单category==> " + category+ "close==>"+close);
+                                    executeCoinOrder(vo, close);//处理虚拟币秒合约订单
+                                }
+                                //if (category == 1) {
+
+                                    //BigDecimal close = getStockClose(coinName);
+
+                                    //log.info("定时器处理秒合约订单结算#############股票外汇.订单close==> " + close);
+                                    //executeCoinOrder(vo, new BigDecimal(close.toString()));
+                                //}
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+
+                            //到期最后从redis删除
+                            try {
+                                redisTemplate.opsForList().remove("secondOrderIds", 0, secondOrderId);//从列表删除
+                                valueOperations.getOperations().delete(secondOrderId);//删除对象订单
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+
+                        }
+                    }
+
+
+                }
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+
+
+    }
+
+
+    public BigDecimal getStockClose(String code){
+        ValueOperations valueOperations = redisTemplate.opsForValue();
+        ForexVO data = (ForexVO) valueOperations.get(code);
+        if (data!=null) {
+            String close = data.getClose();
+            return new BigDecimal(close);
+        }
+        return new BigDecimal(0);
+    }
+    public BigDecimal  getCoinClose(String coin){
+        String url = "http://127.0.0.1:6004/market/binance/redis/getLatestQuotation?coin="+coin.toLowerCase();
+        String result= HttpClientUtil.get(url,null,null);
+        //log.info("币种价格=>"+result.toString());
+        JSONObject jsonObject = JSONObject.parseObject(result);
+        JSONObject resultCoin=jsonObject.getJSONObject("data");
+        BigDecimal price=null;//下单时价格
+        if(resultCoin!=null) {
+            price = resultCoin.getBigDecimal("close");
+            return price;
+        }
+        return null;
+    }
+
+
+
+
+    public Integer getControlResult(SecondOrderVO vo){
+        Double amount=vo.getAmount();
+        ValueOperations valueOperations = redisTemplate.opsForValue();
+        Object o=valueOperations.get("controlOrder");
+        if (o!=null){
+            String str=o.toString();
+            JSONArray array=JSONArray.parseArray(str);
+            if (array!=null&&array.size()>0){
+                for (int i=0;i<array.size();i++){
+                    JSONObject jo=array.getJSONObject(i);
+                    Integer min=jo.getInteger("min");
+                    Integer max=jo.getInteger("max");
+                    Integer result=jo.getInteger("result");
+                    if(amount>=min &&amount<=max){
+                        return result;
+                    }
+
+                }
+            }
+        }
+        return -2;
+    }
+
+
+    public void executeCoinOrder(SecondOrderVO vo,BigDecimal close){
+        //log.info("  181行..close==>"+close);
+        try {
+            Long orderId = vo.getOrderId();
+            Integer type = vo.getType();// 1.买涨    2.买跌
+            BigDecimal openPrice = vo.getOpenPrice();
+            Double amount = vo.getAmount();
+            Date updatedAt = new Date();
+            Long memberId = vo.getMemberId();
+            log.info("  189行..vo.getMemberId()="+vo.getMemberId());
+            //MemberWalletOption acceptCoinWallet = memberWalletOptionService.findUSDTWalletByMemberId(vo.getMemberId());
+            MemberWalletOption memberWalletOption= userService.findUSDTByMemberId(vo.getMemberId());
+            log.info("  191行..");
+            Integer controlVal = vo.getControlVal();
+            if (controlVal==null){
+                controlVal=0;
+            }
+            if (controlVal==-1){
+                Double lossRatio = vo.getLossRatio();
+                lossRatio = lossRatio / 100;
+                Double loss = amount * lossRatio;
+
+                //更新订单
+                log.info("203控制亏损");
+
+                log.info("memberId==>" + memberId + "  orderId=>" + orderId + "  loss=>" + loss + "  updatedAt=>" + updatedAt.getTime());
+                this.userService.updateOrder(memberId, orderId, -1, new BigDecimal(loss), updatedAt.getTime(),close);
+                //logger.info("acceptCoinWallet.getId()==>" + acceptCoinWallet.getId() + "  new BigDecimal(amount-loss)==>" + new BigDecimal(amount - loss));
+
+
+                userService.increaseBalance(memberWalletOption.getId(), new BigDecimal(amount - loss));
+            }
+            if (controlVal==1) {
+                Double profitRatio = vo.getProfitRatio();
+                profitRatio = profitRatio / 100;
+                Double profit = amount * profitRatio;
+                log.info("203行  profit==>" + profit);
+
+
+                this.userService.updateOrder(memberId, orderId, 1, new BigDecimal(profit), updatedAt.getTime(),close);
+
+                log.info("acceptCoinWallet.getId()==>" + memberWalletOption.getId() + "  new BigDecimal(amount  + profit)==>" + new BigDecimal(amount + profit));
+
+                userService.increaseBalance(memberWalletOption.getId(), new BigDecimal(amount + profit));
+            }
+
+            /**暂时隐藏按照订单控制
+            Integer controlOrderResult = this.getControlResult(vo);
+            if (controlOrderResult == 1 || controlOrderResult == -1) {//订单优先
+                controlVal = controlOrderResult;
+            }
+             **/
+            log.info("type==>" + type + "  openPrice==>" + openPrice);
+
+            if (controlVal==0) {
+                if (type == 1) {//买涨
+                    log.info(" 进入type=1");
+                    if (close.doubleValue() < openPrice.doubleValue()) {  //实际跌 亏损处理
+                        log.info(" 进入type=198行");
+                        Double lossRatio = vo.getLossRatio();
+                        lossRatio = lossRatio / 100;
+                        Double loss = amount * lossRatio;
+
+                        //更新订单
+                        log.info(" 进入type=204行");
+
+                        log.info("memberId==>" + memberId + "  orderId=>" + orderId + "  loss=>" + loss + "  updatedAt=>" + updatedAt.getTime());
+                        this.userService.updateOrder(memberId, orderId, -1, new BigDecimal(loss), updatedAt.getTime(),close);
+                        log.info("acceptCoinWallet.getId()==>" + memberWalletOption.getId() + "  new BigDecimal(amount-loss)==>" + new BigDecimal(amount - loss));
+                        //walletService.increaseBalance(acceptCoinWallet.getId(), new BigDecimal(amount-loss));
+
+                        userService.increaseBalance(memberWalletOption.getId(), new BigDecimal(amount - loss));
+
+                    } else if (close.doubleValue() > openPrice.doubleValue()) {//买涨 实际涨 盈利
+                        Double profitRatio = vo.getProfitRatio();
+                        profitRatio = profitRatio / 100;
+                        Double profit = amount * profitRatio;
+                        log.info("203行  profit==>" + profit);
+
+
+                        this.userService.updateOrder(memberId, orderId, 1, new BigDecimal(profit), updatedAt.getTime(),close);
+
+                        log.info("acceptCoinWallet.getId()==>" + memberWalletOption.getId() + "  new BigDecimal(amount  + profit)==>" + new BigDecimal(amount + profit));
+
+                        userService.increaseBalance(memberWalletOption.getId(), new BigDecimal(amount + profit));
+
+                    } else if (close.doubleValue() == openPrice.doubleValue()) {//买涨 实际涨 盈利
+                        Double profitRatio = vo.getProfitRatio();
+                        profitRatio = profitRatio / 100;
+                        Double profit = amount * profitRatio;
+                        profit = 0D;
+                        log.info("216行  profit==>" + 0);
+                        this.userService.updateOrder(memberId, orderId, 11, new BigDecimal(profit), updatedAt.getTime(),close);
+                        userService.increaseBalance(memberWalletOption.getId(), new BigDecimal(amount));
+
+                    }
+
+
+                } else {//买跌
+                    log.info(" 进入type=241行");
+                    if (close.doubleValue() < openPrice.doubleValue()) {//实际跌 实际跌 盈利
+                        log.info(" 进入type=243行");
+                        Double lossRatio = vo.getProfitRatio();
+                        lossRatio = lossRatio / 100;
+                        Double profit = amount * lossRatio;
+                        //更新订单
+                        log.info("229行...memberId=" + memberId + "orderId=" + orderId + " profit=>" + new BigDecimal(profit) + "updatedAt==>" + updatedAt.getTime());
+                        this.userService.updateOrder(memberId, orderId, 1, new BigDecimal(profit), updatedAt.getTime(),close);
+
+                        log.info("acceptCoinWallet.getId()==>" + memberWalletOption.getId() + "  new BigDecimal(amount + profit)" + new BigDecimal(amount + profit));
+
+                        userService.increaseBalance(memberWalletOption.getId(), new BigDecimal(amount + profit));
+
+                    } else if (close.doubleValue() >= openPrice.doubleValue()) {//买跌  实际涨 亏损
+                        Double lossRatio = vo.getLossRatio();
+                        lossRatio = lossRatio / 100;
+                        Double loss = amount * lossRatio;
+
+                        log.info("239行...memberId=" + memberId + "orderId=" + orderId + " loss=>" + new BigDecimal(loss) + "updatedAt==>" + updatedAt.getTime());
+
+                        this.userService.updateOrder(memberId, orderId, -1, new BigDecimal(loss), updatedAt.getTime(),close);
+
+                        log.info("acceptCoinWallet.getId()==>" + memberWalletOption.getId() + new BigDecimal(amount - loss));
+
+                        userService.increaseBalance(memberWalletOption.getId(), new BigDecimal(amount - loss));
+
+                    } else if (close.doubleValue() == openPrice.doubleValue()) {//买跌  实际涨 亏损
+                        Double lossRatio = vo.getLossRatio();
+                        lossRatio = lossRatio / 100;
+                        Double loss = amount * lossRatio;
+                        loss = 0D;
+                        log.info("平======250行");
+                        this.userService.updateOrder(memberId, orderId, 11, new BigDecimal(loss), updatedAt.getTime(),close);
+                        userService.increaseBalance(memberWalletOption.getId(), new BigDecimal(amount - 0));
+                    }
+
+
+                }
+            }
+
+
+
+
+
+        }catch (Exception ex){
+            ex.printStackTrace();
+            log.info(ex.getMessage());
+        }
+
+    }
+
+
+
+
+
+}

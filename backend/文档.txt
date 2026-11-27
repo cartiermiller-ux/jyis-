@@ -1,0 +1,257 @@
+MetaTrader 5 (MT5) 的盈亏计算取决于交易类型（买入或卖出）和交易工具。没有单一的公式适用于所有情况，因为计算会根据点值、手数和货币对而变化。但是，我们可以提供一些通用的计算方法，以及一些需要考虑的关键因素。
+
+关键概念:
+
+点值 (Pip Value): 一点（pip）是货币对价格的最小变动单位。大多数货币对的点值为小数点后第四位，但日元货币对（例如 USDJPY）的点值为小数点后第二位。点值以报价货币表示。例如，对于 EURUSD，一点的价值以美元表示。
+手数 (Lots): 手数代表交易的规模。标准手数为 100,000 个基础货币单位。微型手数为 0.01 手，迷你手数为 0.1 手。
+基础货币 (Base Currency): 货币对中的第一个货币。例如，在 EURUSD 中，EUR 是基础货币。
+报价货币 (Quote Currency): 货币对中的第二个货币。例如，在 EURUSD 中，USD 是报价货币。
+计算公式:
+
+盈亏的计算基本公式是：
+
+(收盘价 - 开盘价) * 点值 * 手数 * 10000 = 盈亏 (以报价货币计)
+
+买入 (Long) 交易: 如果收盘价高于开盘价，则为盈利；如果收盘价低于开盘价，则为亏损。
+卖出 (Short) 交易: 如果收盘价低于开盘价，则为盈利；如果收盘价高于开盘价，则为亏损。
+需要注意的是：
+
+上述公式计算的是以报价货币表示的盈亏。如果您的账户货币与报价货币不同，您需要进行货币转换。MT5 平台通常会自动进行此转换。
+该公式没有考虑佣金和隔夜利息（swap）。佣金和 swap 会影响您的最终盈亏。这些费用通常在您的交易平台上显示。
+对于某些交易工具（例如差价合约），点值计算可能会有所不同，需要参考具体的交易工具说明。
+例子：
+
+假设您进行 EURUSD 买入交易，交易手数为 0.1 手，开盘价为 1.1000，收盘价为 1.1010。
+
+点差：1.1010 - 1.1000 = 0.0010 (10 个点)
+盈亏： (1.1010 - 1.1000) * 10 * 0.1 * 10000 = 10 美元 (盈利)
+在 MT5 中查看盈亏:
+
+MT5 平台会自动计算并显示您的交易盈亏。您可以在“交易”窗口或“账户历史”中查看每笔交易的详细盈亏信息，包括点差、手数、佣金和 swap 等。
+
+请记住，外汇交易具有风险，可能导致损失。在进行任何交易之前，请务必了解相关的风险。
+
+server_name locahost;
+
+sudo apt install openjdk-8-jdk
+
+
+
+  location /otc {
+          proxy_ssl_server_name on;
+          client_max_body_size    5m;
+          proxy_pass http://127.0.0.1:6006;
+          proxy_set_header Host $http_host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Scheme $scheme;
+          proxy_set_header Upgrade $http_upgrade;
+          proxy_set_header Connection "upgrade";
+      }
+
+    location /market {
+        client_max_body_size    5m;
+        proxy_pass http://127.0.0.1:6004;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Scheme $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+    location /exchange {
+        client_max_body_size    5m;
+        proxy_pass http://127.0.0.1:6003;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+    location /user {
+        client_max_body_size    5m;
+        proxy_pass http://127.0.0.1:9999;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+    }
+
+   location /admin {
+        client_max_body_size    5m;
+        proxy_pass http://127.0.0.1:6010;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+   location /chat {
+        client_max_body_size    5m;
+        proxy_pass http://127.0.0.1:6008;
+        proxy_set_header Host $host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location /swap {
+                        client_max_body_size    5m;
+                        proxy_pass http://127.0.0.1:6012;
+                        proxy_set_header Host $http_host;
+                        proxy_set_header X-Real-IP $remote_addr;
+                        proxy_set_header X-Scheme $scheme;
+                        proxy_set_header Upgrade $http_upgrade;
+                        proxy_set_header Connection "upgrade";
+     }
+     location /second {
+                             client_max_body_size    5m;
+                             proxy_pass http://127.0.0.1:6088;
+                             proxy_set_header Host $http_host;
+                             proxy_set_header X-Real-IP $remote_addr;
+                             proxy_set_header X-Scheme $scheme;
+                             proxy_set_header Upgrade $http_upgrade;
+                             proxy_set_header Connection "upgrade";
+          }
+
+      location /option {
+                                            client_max_body_size    5m;
+                                            proxy_pass http://127.0.0.1:6013;
+                                            proxy_set_header Host $http_host;
+                                            proxy_set_header X-Real-IP $remote_addr;
+                                            proxy_set_header X-Scheme $scheme;
+                                            proxy_set_header Upgrade $http_upgrade;
+                                            proxy_set_header Connection "upgrade";
+                                        }
+
+
+
+
+
+nohup java -Xms512m -Xmx512m -jar /4e/cloud.jar  >/dev/null 2>&1 &
+
+nohup java -Xms1024m -Xmx2048m -jar /4e/market.jar  >/dev/null 2>&1 &
+
+nohup java -Xms512m -Xmx512m -jar /4e/user.jar  >/dev/null 2>&1 &
+nohup java -Xms512m -Xmx512m -jar /4e/tx.jar  >/dev/null 2>&1 &
+
+nohup java -Xms512m -Xmx512m -jar /4e/admin.jar  >/dev/null 2>&1 &
+
+
+
+nohup java -Xms512m -Xmx512m -jar /4e/tx.jar  >/dev/null 2>&1 &
+
+ps -ef|grep java
+root      4428     1  2 Jun19 ?        05:49:09 java -Xms1024m -Xmx2048m -jar /4e/market.jarroot      4428     1  2 Jun19 ?        05:49:09 java -Xms1024m -Xmx2048m -jar /4e/market.jar
+
+
+
+sudo systemctl start kafka
+sudo systemctl stop kafka
+sudo systemctl status kafka
+D:/kafka/bin/windows/zookeeper-server-start.bat  D:/kafka/config/zookeeper.properties
+D:/kafka/bin/windows/kafka-server-start.bat  D:/kafka/config/server.properties
+
+
+Insufficient account balance
+
+===》  ps -ef|grep java
+
+root      4432     1  0 Jun07 ?        00:12:21 java -Xms512m -Xmx512m -jar /4e/cloud.jar
+root      4504     1  3 Jun07 ?        02:17:25 java -Xms1024m -Xmx2048m -jar /4e/market.jar
+root      4619     1  2 Jun07 ?        01:25:29 java -Xms512m -Xmx512m -jar /4e/user.jar
+root      4936     1  0 Jun07 ?        00:15:40 java -Xms512m -Xmx512m -jar /4e/admin.jar
+root     19684     1  0 Jun07 ?        00:24:19 java -Xms512m -Xmx512m -jar /4e/tx.jar
+root     20776 20750  0 19:08 pts/0    00:00:00 grep --color=auto java
+
+
+kill -9 4619
+kill -9 19684
+
+
+http://202.61.84.218:20213/files
+
+http://202.61.84.218:6004/market/binance/kline/startKlineV2024
+
+http://47.86.101.95:31621/crontab
+
+update  currency  set  is_display=0
+
+update  currency  set  is_display=1 where
+name in ('BTC','ETH','PEPE','TRUMP','TRX','UNI','ETC','BNB','SOL','POL','DOGE','SHIB','FIL','PENDLE','CAKE','CRV','EOS'
+,'AAVE','AR','ICP','ADA','AVAX',
+'WIF','KAIA','ZTO','SEI','IMX',
+'MKR','TIA')
+
+
+registry.addEndpoint("/market-ws").setAllowedOrigins("*").withSockJS();
+        registry.addEndpoint("/market-ws-v2").setAllowedOrigins("*");
+
+https://demo.qhq12ta.shop
+
+api.qhq12ta.shop
+
+//免费邮箱:
+//https://mail.proton.me/u/0/inbox/CQwNzLAJ2LPpeK-bqcNK61U04br3oaRYAtYRNf-rQTkSLnym4CnJ5QajZvbEVfnTt4n13_eFHq89nVpq0RNfbw==
+
+Access to XMLHttpRequest at 'https://api1122.myshop0816.shop/market/market-ws/info?t=1734458730275'
+
+nohup java -Xms512m -Xmx512m -jar /home/st7/cloud.jar  >/dev/null 2>&1 &
+
+nohup java -Xms1024m -Xmx2048m -jar /home/st7/market.jar  >/dev/null 2>&1 &
+nohup java -Xms512m -Xmx512m -jar /home/st7/user.jar  >/dev/null 2>&1 &
+nohup java -Xms512m -Xmx512m -jar /home/st7/tx.jar  >/dev/null 2>&1 &
+
+nohup java -Xms512m -Xmx512m -jar /home/st7/admin.jar  >/dev/null 2>&1 &
+
+fdisk /dev/vdb1
+
+/dev/vdb1         128 209715072 209714945  100G 83 Linux
+
+
+http://161.248.86.3:14528/files
+
+http://8.210.141.79:6004/market/binance/kline/startKlineV2024
+
+
+
+nohup java -Xms512m -Xmx512m -jar /bizzan/exchange-api.jar  >/dev/null 2>&1 &
+nohup java -Xms512m -Xmx512m -jar /4e/user.jar  >/dev/null 2>&1 &
+nohup java -Xms512m -Xmx512m -jar /bizzan/admin-api.jar  >/dev/null 2>&1 &
+nohup java -Xms512m -Xmx1024m -jar /bizzan/contract-swap-api.jar >/dev/null 2>&1 &
+nohup java -Xms512m -Xmx1024m -jar /bizzan/wallet.jar  >/dev/null 2>&1 &
+
+
+nohup java -Xms512m -Xmx1024m -jar /home/bizzan/market.jar  >/dev/null 2>&1 &
+
+cd /www/wwwroot/jys.php.com
+php artisan websocket:client restart
+
+cd /www/wwwroot/jys.php.com
+php artisan match restart
+
+cd /www/wwwroot/jys.php.com
+php artisan queue:work
+
+cd /www/wwwroot/jys.php.com
+php artisan schedule:run
+
+cd /www/wwwroot/jys.php.com/public/vendor/webmsgsender
+php start.php restart
+
+
+
+http://103.215.78.38:18931/files
+
+https://qhq12ta.shop/market/binance/kline/startKlineV2024
+
+http://103.178.57.77:29540/files
+
+http://103.71.155.17:6004/market/binance/kline/startKlineV2024
+
+http://103.71.155.17:27112/files
+
+http://8.217.44.19:20481/xterm
+
+mt6.myshop0816.shop
+
+SQL: SELECT  id,clone_name,name,qrcode,address,get_address,sort,logo,make_wallet,create_time,is_display,
+blocks,is_withdraw,is_recharge,is_transfer,min_recharge_number,decimal_scale,min_number,max_number,rate,is_lever,is_legal,is_match,
+show_legal,chain_fee,type,black_limt,key,is_mining,multi_protocol,liberate_rate,day_liberate_rate,contract_address,total_account,is_micro,
+open_microtrade,price,parent_id,insurancable,micro_trade_fee,micro_min,micro_max,micro_holdtrade_max,is_distransfer,cz_addr,isnew,is_earn,display_home,spread,spread_type  FROM currency
+### Cause: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'key,is_mining,multi_protocol,liberate_rate,day_liberate_rate,contract_address,to' at line 1
+; bad SQL grammar []] with root cause

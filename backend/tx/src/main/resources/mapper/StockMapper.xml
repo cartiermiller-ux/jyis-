@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.StockMapper">
+
+
+    <select id="selectPage" resultType="com.e4.entity.Stock">
+        SELECT a.*
+        FROM lc_product a
+        <where>
+            <if test="code != null and code != ''">
+                a.code = #{code}
+            </if>
+
+            and is_forex=0
+        </where>
+        order by id desc
+    </select>
+
+
+
+
+</mapper>

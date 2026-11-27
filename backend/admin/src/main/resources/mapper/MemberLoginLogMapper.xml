@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.MemberLoginLogMapper">
+    <resultMap type="com.e4.entity.MemberLoginLog" id="MemberLoginLogResult">
+        <id property="id" column="id"/>
+        <result property="account" column="account"/>
+        <result property="ip" column="ip"/>
+        <result property="uid" column="uid"/>
+
+        <result property="createDate" column="create_date"/>
+    </resultMap>
+    <resultMap type="java.lang.Integer" id="count">
+        <result column="total"/>
+    </resultMap>
+
+    <select id="selectPage" resultMap="MemberLoginLogResult">
+        SELECT a.*
+        FROM t_member_login_log a
+        <where>
+            <if test="account != null and account != ''">
+                AND a.account like concat('%', #{account}, '%')
+            </if>
+            <if test="uid != null and uid &gt; 0 ">
+                AND a.uid = #{uid}
+            </if>
+        </where>
+        order by create_date desc
+        LIMIT ${pageSize * (pageNo-1)},${pageSize}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM t_member_login_log a
+        <where>
+            <if test="account != null and account != ''">
+                AND a.account like concat('%', #{account}, '%')
+            </if>
+            <if test="uid != null and uid &gt; 0 ">
+                AND a.uid = #{uid}
+            </if>
+        </where>
+    </select>
+</mapper>

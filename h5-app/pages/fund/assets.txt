@@ -1,0 +1,442 @@
+<template>
+  <view style="background: #ffffff;">
+    <view class="status_bar" style="background: #ffffff;"></view>
+     <!-- 顶部导航栏 -->
+
+
+    <div style="display: flex;width:100%;margin: 12px;padding-bottom: 8px;justify-content: left">
+      <div style="font-size: 14px;font-family:'NotoSansSC-Bold';cursor: pointer;"
+           @click="changeTab(0)">
+        <span :class="currentTab==0 ?'activeTab':'normalTab' " >{{$t('assets.overview')}}</span>
+      </div>
+      <div style="font-size: 14px;font-family:'NotoSansSC-Bold';cursor: pointer;" :style="{marginLeft:mx+'px'}"
+           @click="changeTab(1)">
+        <span :class="currentTab==1 ?'activeTab':'normalTab' ">{{$t('assets.funding')}}</span>
+      </div>
+      <div style="font-size: 14px;color: #bbbbbb;font-family:'NotoSansSC-Bold';cursor: pointer;" :style="{marginLeft:mx+'px'}"
+           @click="changeTab(2)">
+        <span :class="currentTab==2 ?'activeTab':'normalTab' ">{{$t('assets.spot')}}</span>
+      </div>
+      <div style="font-size: 14px;color: #bbbbbb;font-family:'NotoSansSC-Bold';cursor: pointer;"  :style="{marginLeft:mx+'px'}"
+           @click="changeTab(3)">
+        <span :class="currentTab==3 ?'activeTab':'normalTab' ">{{$t('assets.futures')}}</span>
+      </div>
+      <div style="font-size: 14px;color: #bbbbbb;font-family:'NotoSansSC-Bold';cursor: pointer;"  :style="{marginLeft:mx+'px'}"
+           @click="changeTab(4)">
+        <span :class="currentTab==4 ?'activeTab':'normalTab' ">{{$t('assets.options')}}</span>
+      </div>
+      <div style="font-size: 14px;color: #bbbbbb;font-family:'NotoSansSC-Bold';cursor: pointer;"  :style="{marginLeft:mx+'px'}"
+           @click="changeTab(5)">
+        <span :class="currentTab==5 ?'activeTab':'normalTab' ">{{$t('assets.earn')}}</span>
+      </div>
+    </div>
+
+
+    <view class="m-20" style="background: #ffffff;"  v-if="currentTab == 0">
+      <view class="deposit ">
+        <view class="d-flex align-items-center">
+          <text class="d-block font-size-18 mr-10" style="color: #eeeeee;">{{ i18n.convert }}</text>
+          <text class="iconfont  font-size-36 text-333"></text>
+        </view>
+        <view class="mt-30">
+          <view class="d-flex align-items-baseline">
+            <text class="font-size-40 mr-20 font-weight-bold" style="color: #ffffff;">{{ convert }}</text>
+            <text class="font-size-22" style="color: #e1e1e1">USDT</text>
+          </view>
+        </view>
+        <view class="d-block font-size-22 opacity-50 mt-8" style="color: #ffffff"> ≈
+          {{ (convert * $store.state.fiat.rate).toFixed(4) }} {{ $store.state.fiat.currency_code }}
+        </view>
+        <view class="earnings-wrap" style="height: 20px;">
+
+        </view>
+
+      </view>
+      <view class="d-grid-columns-4 pt-38 mb-24 mx-30">
+        <view class="text-center " v-for="(item,index) in subNav" @click="$utils.jump(item.url)">
+          <image :src="item.icon" style="width:55rpx;height: 55rpx;margin-top: -5px;" v-if="index == 3"></image>
+          <image :src="item.icon" style="width:46rpx;height: 46rpx;" v-else></image>
+
+          <text class="d-block font-size-22 mt-12 text-black">
+            <span style="color: #000;font-weight: 700;font-size: 12px">{{ item.name }}</span>
+          </text>
+        </view>
+      </view>
+    </view>
+    <view style="background: #ffffff;border-top: 6px solid #f7f7f7;"    v-if="currentTab == 0">
+
+      <view class="mt-30">
+
+        <view class="p-30 mb-10 text-white" style="display: flex;justify-content: space-between;">
+          <view style="display: flex;">
+            <image src="/static/bib/funding.png" style="width: 30px;height: 30px;"></image>
+            <view style="color: #000;line-height: 30px;height: 30px;margin-left: 8px;font-weight: 700;font-size: 15px">
+              {{$t('assets.fundingAccount')}}
+            </view>
+          </view>
+          <view style="display: flex;">
+            <view style="color: #000;font-weight: 700;font-size: 15px;height: 30px;margin-top: 5px;">{{legal_walletUSDT}} USDT</view>
+<!--            <view style="color: #888888;margin-top: 3px;font-size: 12px;"  v-if="false">≈ {{legal_walletUSDT}} USD</view>-->
+          </view>
+        </view>
+
+        <view class="p-30 mb-10 text-white" style="display: flex;justify-content: space-between;">
+          <view style="display: flex;">
+            <image src="/static/bib/spot.png" style="width: 30px;height: 30px;"></image>
+            <view style="color: #000;line-height: 30px;height: 30px;margin-left: 8px;font-weight: 700;font-size: 15px">
+              {{$t('assets.spotAccount')}}
+            </view>
+          </view>
+          <view style="display: flex;">
+            <view style="color: #000;font-weight: 700;font-size: 15px;height: 30px;margin-top: 5px;">{{change_walletUSDT}} USDT</view>
+<!--            <view style="color: #888888;margin-top: 3px;font-size: 12px;">≈ {{change_walletUSDT}} USD</view>-->
+          </view>
+        </view>
+
+        <view class="p-30 mb-10 text-white" style="display: flex;justify-content: space-between;">
+          <view style="display: flex;">
+            <image src="/static/bib/futures.png" style="width: 30px;height: 30px;"></image>
+            <view style="color: #000;line-height: 30px;height: 30px;margin-left: 8px;font-weight: 700;font-size: 15px">
+              {{$t('assets.futuresAccount')}}
+            </view>
+          </view>
+          <view style="display: flex;">
+            <view style="color: #000;font-weight: 700;font-size: 15px;height: 30px;margin-top: 5px;">{{lever_walletUSDT}} USDT</view>
+<!--            <view style="color: #888888;margin-top: 3px;font-size: 12px;">≈{{lever_walletUSDT}} USD</view>-->
+          </view>
+        </view>
+
+        <view class="p-30 mb-10 text-white" style="display: flex;justify-content: space-between;">
+          <view style="display: flex;">
+            <image src="/static/bib/option.png" style="width: 30px;height: 30px;"></image>
+            <view style="color: #000;line-height: 30px;height: 30px;margin-left: 8px;font-weight: 700;font-size: 15px">
+              {{$t('assets.optionsAccount')}}
+            </view>
+          </view>
+          <view style="display: flex;">
+            <view style="color: #000;font-weight: 700;font-size: 15px;height: 30px;margin-top: 5px;">{{micro_walletUSDT}} USDT</view>
+<!--            <view style="color: #888888;margin-top: 3px;font-size: 12px;">≈ {{micro_walletUSDT}} USD</view>-->
+          </view>
+        </view>
+
+
+        <view class="p-30 mb-10 text-white" style="display: flex;justify-content: space-between;">
+          <view style="display: flex;">
+            <image src="/static/image/icon/home-nav-15.png" style="width: 32px;height: 32px;margin-left: -2px;"></image>
+            <view style="color: #000;line-height: 32px;height: 32px;margin-left: 8px;font-weight: 700;font-size: 15px">
+              {{$t('assets.earnAccount')}}
+            </view>
+          </view>
+          <view style="display: flex;">
+            <view style="color: #000;font-weight: 700;font-size: 15px;height: 32px;margin-top: 5px;">{{earn_walletUSDT}} USDT</view>
+<!--            <view style="color: #888888;margin-top: 3px;font-size: 12px;">≈ {{earn_walletUSDT}} USD</view>-->
+          </view>
+        </view>
+
+
+      </view>
+    </view>
+
+     <view   v-if="currentTab == 1" >
+        <AssetsFunding></AssetsFunding>
+     </view>
+    <view   v-if="currentTab == 2" >
+      <AssetsSpot></AssetsSpot>
+    </view>
+    <view   v-if="currentTab == 3" >
+      <AssetsFutures></AssetsFutures>
+    </view>
+    <view   v-if="currentTab == 4" >
+      <AssetsOptions></AssetsOptions>
+    </view>
+    <view   v-if="currentTab == 5" >
+      <AssetsEarn></AssetsEarn>
+    </view>
+
+
+
+
+  </view>
+</template>
+
+<script>
+import AssetsFunding from "../assets/AssetsFunding";
+import AssetsFutures from "../assets/AssetsFutures";
+import AssetsSpot from "../assets/AssetsSpot";
+import AssetsOptions from "../assets/AssetsOptions";
+import AssetsEarn from "../assets/AssetsEarn";
+export default {
+  data() {
+    return {
+      earn_walletUSDT:0,
+      legal_walletUSDT:0,
+      currentTab: 0,
+      // 0:change,1:lever,2:legal,3:micro
+      current: 0,
+      convert: 0,
+      showList: [],
+      originalList: {},
+      currentAssetsType: {},
+      showNav: true,
+      change_walletUSDT:0,
+      lever_walletUSDT:0,
+      micro_walletUSDT:0,
+
+      // overviewLen:0,
+      // fundingLen:0,
+      // spotLen:0,
+      // futuresLen:0,
+      // optionsLen:0,
+      // earnLen:0,
+      mx:13
+    };
+  },
+  components: {
+    AssetsFunding,
+    AssetsFutures,
+    AssetsSpot,
+    AssetsOptions,
+    AssetsEarn
+  },
+  onLoad() {
+    const _this = this
+    uni.setNavigationBarTitle({
+      title: _this.$t("nav")[4]
+    });
+
+
+    const lang = uni.getStorageSync('lang') || 'en';
+    console.log("语言==>"+lang);
+    if(lang=="zh"){
+      this.mx=28;
+    }else {
+      this.mx=14;
+    }
+
+
+
+
+
+  },
+  mounted() {
+	  const lang = uni.getStorageSync('lang') || 'en';
+	  console.log("语言==>"+lang);
+    if(lang=="zh"){
+		   this.mx=28;
+	  }else {
+      this.mx=14;
+    }
+  },
+  onShow() {
+    let token=uni.getStorageSync("token");
+    if (token==null||token.length<10){
+      uni.redirectTo({
+        url:'/pages/common/login'
+      })
+    }
+    const i18n = this.$t("fund")
+    this.nav = [{
+      name: i18n.exchange
+    }, {
+      name: i18n.leverage
+    },
+      // {
+      // 	name: i18n.fiat
+      // }, {
+      // 	name: i18n.second
+      // }
+
+    ]
+
+    this.showNav = false
+    setTimeout(() => {
+      this.showNav = true
+    }, 100)
+
+    this.$utils.setTabbar(this)
+    uni.showTabBar()
+    this.getWalletList();
+    const lang = uni.getStorageSync('lang') || 'en';
+    console.log("语言==>"+lang);
+    if(lang=="zh"){
+      this.mx=28;
+    }else {
+      this.mx=14;
+    }
+  },
+  methods: {
+    changeTab(val) {
+      this.currentTab = val;
+    },
+    // tabs通知swiper切换
+    tabsChange(index) {
+      this.current = index
+      this.setShowList()
+    },
+    getWalletList() {
+      //wallet/list
+      //this.$u.api.wallet.getWalletList().then(res => {
+      let data={lang:uni.getStorageSync("lang")||"en"};
+            this.$https.initDataToken({
+              url: 'wallet/list',
+              type: 'POST',
+              data
+            }, (res, msg) => {
+              console.log("钱包==>"+JSON.stringify(res));
+              this.originalList = res;
+
+
+
+        const convert = Number(res.change_wallet.totle) + Number(res.lever_wallet
+            .totle) + Number(res.legal_wallet.totle) + Number(res
+            .micro_wallet.totle) + Number(res
+            .earn_wallet.totle);
+
+        this.change_walletUSDT = Number(res.change_wallet.totle).toFixed(2);
+        this.lever_walletUSDT = Number(res.lever_wallet
+            .totle).toFixed(2);
+        let legal_walletUSDT = Number(res.legal_wallet.totle).toFixed(2);
+        this.legal_walletUSDT=legal_walletUSDT;
+
+        this.micro_walletUSDT = Number(res
+            .micro_wallet.totle).toFixed(2);
+
+        this.earn_walletUSDT = Number(res
+            .earn_wallet.totle).toFixed(2);
+
+
+        console.log("change_walletUSDT=>" + this.change_walletUSDT);
+        console.log("lever_walletUSDT=>" + this.lever_walletUSDT);
+        console.log("legal_walletUSDT=>" + legal_walletUSDT);
+        console.log("micro_walletUSDT=>" + this.micro_walletUSDT);
+
+
+        this.originalList.change_wallet.balance.forEach(item => {
+          item.balance = Number(item.change_balance)
+          item.lock_balance = Number(item.lock_change_balance)
+          item.usdt_balance = parseFloat((Number(item.change_balance) * Number(item
+              .usdt_price)).toFixed(2))
+        });
+
+        this.originalList.lever_wallet.balance.forEach(item => {
+          item.balance = Number(item.lever_balance)
+          item.lock_balance = Number(item.lock_lever_balance)
+          item.usdt_balance = parseFloat((Number(item.lever_balance) * Number(item
+              .usdt_price)).toFixed(2))
+        });
+
+        this.originalList.legal_wallet.balance.forEach(item => {
+          item.balance = Number(item.legal_balance)
+          item.lock_balance = Number(item.lock_legal_balance)
+          item.usdt_balance = parseFloat((Number(item.legal_balance) * Number(item
+              .usdt_price)).toFixed(2))
+        });
+
+        this.originalList.micro_wallet.balance.forEach(item => {
+          item.balance = Number(item.micro_balance)
+          item.lock_balance = Number(item.lock_micro_balance)
+          item.usdt_balance = parseFloat((Number(item.micro_balance) * Number(item
+              .usdt_price)).toFixed(2))
+        });
+
+        this.originalList.earn_wallet.balance.forEach(item => {
+          item.balance = Number(item.earn_balance)
+          item.lock_balance = Number(item.lock_earn_balance)
+          item.usdt_balance = parseFloat((Number(item.earn_balance) * Number(item
+              .usdt_price)).toFixed(2))
+        });
+
+        this.convert = convert.toFixed(2)
+        this.setShowList()
+      })
+    },
+    setShowList() {
+      switch (this.current) {
+        case 0:
+          this.showList = this.originalList.change_wallet.balance;
+          this.currentAssetsType = this.$store.state.assetsType[1];
+          break;
+        case 1:
+          this.showList = this.originalList.lever_wallet.balance;
+          this.currentAssetsType = this.$store.state.assetsType[2];
+          break;
+        case 2:
+          this.showList = this.originalList.legal_wallet.balance;
+          this.currentAssetsType = this.$store.state.assetsType[0];
+          break;
+        case 3:
+          this.showList = this.originalList.micro_wallet.balance;
+          this.currentAssetsType = this.$store.state.assetsType[3];
+          break;
+      }
+    }
+  },
+  computed: {
+    i18n() {
+      return this.$t("fund")
+    },
+    subNav() {
+      const i18n = this.$t("fund")
+      return [{
+        name: i18n.receive,
+        icon: require('static/image/icon/cz.png'),
+
+        url: '/pages/fund/select?url=receive'
+      }, {
+        name: i18n.withdraw,
+        icon: require('static/image/icon/tx.png'),
+        url: '/pages/fund/withdraw'
+      },
+        {
+          name: i18n.transfer,
+          icon: require('static/image/icon/exchange.png'),
+          url: '/pages/fund/transfer2'
+        },
+        {
+          name: i18n.record,
+          icon: require('static/bib/zijin_liushui.png'),
+          url: '/pages/fund/assets_all_record'
+        }
+      ]
+    }
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.nav {
+  background: url(../../static/image/icon/nav-shadow.png), #ff0000;
+  background-size: auto 100%;
+  background-position: 606 rpx;
+}
+
+.dealer {
+  position: absolute;
+  top: 26 rpx;
+  right: 0;
+  color: #2A64FB;
+  border-radius: 31 rpx 0 0 31 rpx;
+  background-image: linear-gradient(to right, #ffffff, #ffffff, #ffffff);
+  padding: 14 rpx 44 rpx;
+  display: flex;
+  align-items: center;
+}
+
+.activeTab {
+  color: #000;
+  width: 30px;
+  border-width: 12px;
+  padding-bottom: 8px;
+  font-weight: 700;
+
+}
+
+.normalTab {
+  width: 30px;
+  border-width: 12px;
+  padding-bottom: 8px;
+  color: #888888;
+  font-weight: 700;
+}
+
+</style>

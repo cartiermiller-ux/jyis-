@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.AdminAccessLogMapper">
+    <resultMap type="com.e4.entity.AdminAccessLog" id="AdminAccessLogResult">
+        <id property="id" column="id"/>
+        <result property="accessIp" column="access_ip"/>
+        <result property="accessMethod" column="access_method"/>
+        <result property="accessTime" column="access_time"/>
+        <result property="adminId" column="admin_id"/>
+        <result property="module" column="module"/>
+        <result property="operation" column="operation"/>
+        <result property="uri" column="uri"/>
+        <result property="account" column="account"/>
+    </resultMap>
+    <resultMap type="java.lang.Integer" id="count">
+        <result column="total"/>
+    </resultMap>
+
+    <select id="selectPage" resultMap="AdminAccessLogResult">
+        SELECT a.*
+        FROM admin_access_log a
+        <where>
+            <if test="param != null and param != ''">
+--                 AND a.account like concat('%', #{account}, '%')
+            </if>
+        </where>
+        order by access_time desc
+        LIMIT ${pageSize * (pageNo-1)},${pageSize}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM admin_access_log a
+        <where>
+            <if test="param != null and param != ''">
+--                 AND a.account like concat('%', #{account}, '%')
+            </if>
+        </where>
+    </select>
+</mapper>

@@ -1,0 +1,39 @@
+ <el-col style="flex:1;width: 100%;"
+              :xs="12"
+              :sm="12"
+              :md="12"
+              :lg="12"
+              :xl="12"
+              class="home-media home-media-lg">
+        <el-card style="width: 100%;">
+          <template #header>
+            <span>充值排行榜</span>
+            <span class="personal-info-more">更多</span>
+          </template>
+          <div class="personal-info-box">
+            <div style="width: 100%;display: flex">
+                <span style="flex: 1">排行</span>
+              <span style="flex: 3">会员账号</span>
+              <span style="flex: 1">存款次数</span>
+              <span style="flex: 2">总存款(USDT)</span>
+            </div>
+
+          </div>
+        </el-card>
+      </el-col>
+
+
+
+       <div class="home-monitor">
+                  <div class="flex-warp">
+                    <div class="flex-warp-item" v-for="(v, k) in state.homeThree" :key="k">
+                      <div class="flex-warp-item-box" :class="`home-animation${k}`">
+                        <div class="flex-margin">
+                          <i :class="v.icon" :style="{ color: v.iconColor }"></i>
+                          <span class="pl5">{{ v.label }}</span>
+                          <div class="mt10">{{ v.value }}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>

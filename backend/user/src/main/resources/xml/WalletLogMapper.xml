@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.WalletLogMapper">
+    <resultMap type="com.e4.entity.WalletLog" id="WalletLogResult">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="beforeBalance" column="before_balance"/>
+        <result property="changeVal" column="change_val"/>
+        <result property="afterBalance" column="after_balance"/>
+        <result property="createTime" column="create_time"/>
+        <result property="enMemo" column="en_memo"/>
+        <result property="businessType" column="business_type"/>
+    </resultMap>
+    <resultMap type="java.lang.Integer" id="count">
+        <result column="total"/>
+    </resultMap>
+    <select id="selectPage" resultMap="WalletLogResult">
+        SELECT a.*
+        FROM wallet_log a
+        <where>
+            and a.user_id= #{uid}
+            <if test="catId != null and catId &gt; 0 ">
+                AND a.catid = #{catId}
+            </if>
+        </where>
+        order by create_time desc
+        LIMIT ${pageSize * (pageNo-1)},${pageSize}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM wallet_log a
+        <where>
+            and a.user_id= #{uid}
+            <if test="catId != null and catId &gt; 0 ">
+                AND a.catid = #{catId}
+            </if>
+        </where>
+    </select>
+</mapper>

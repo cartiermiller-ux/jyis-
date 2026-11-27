@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.LockMiningMapper">
+
+
+    <select id="selectPage" resultType="com.e4.entity.LockMining">
+        SELECT a.id, a.*
+        FROM lock_mining a
+        <where>
+            <if test="title != null ">
+                AND a.title like concat('%', #{title}, '%')
+            </if>
+        </where>
+        order by id
+        LIMIT ${pageSize * (pageNo-1)},${pageSize}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM lock_mining a
+        <where>
+            <if test="title != null ">
+                AND a.title like concat('%', #{title}, '%')
+            </if>
+        </where>
+    </select>
+</mapper>

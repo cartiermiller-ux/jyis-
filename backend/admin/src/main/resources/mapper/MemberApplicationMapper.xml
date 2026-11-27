@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.MemberApplicationMapper">
+
+
+    <select id="selectPage" resultType="com.e4.entity.MemberApplication">
+        SELECT a.*
+        FROM member_application a
+        <where>
+            <if test="memberId &gt;0 ">
+                and a.member_id = #{memberId}
+            </if>
+            <if test="account != null">
+                and (a.account = #{account}  or a.real_name = #{account} )
+            </if>
+            <if test="cardNo != null">
+                and a.id_card = #{cardNo}
+            </if>
+
+        </where>
+        order by a.id desc
+    </select>
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM member_application a
+        <where>
+            <if test="memberId &gt;0 ">
+                and a.member_id = #{memberId}
+            </if>
+            <if test="account != null">
+                and (a.account = #{account}  or a.real_name = #{account} )
+            </if>
+            <if test="cardNo != null">
+                and a.id_card = #{cardNo}
+            </if>
+        </where>
+    </select>
+
+
+
+
+
+</mapper>

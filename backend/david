@@ -1,0 +1,199 @@
+<meta name="referrer" content="no-referrer"/>
+yum install -y wget && wget -O install.sh http://v7.hostcli.com/install/install_6.0.sh && sh install.sh
+1.  cd /home
+  2. 执行命令安装JDK8:  cd
+
+apt -ivh jdk-8u333-linux-x64.rpm
+rpm -ivh jdk-8u333-linux-x64.rpm
+
+rpm -ivh jdk-17.0.13_linux-x64_bin.rpm
+
+第一步 mysql -u root -p
+
+第二部 use mysql
+第三步：
+GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' IDENTIFIED BY '0c853be240a92c0e' WITH GRANT OPTION;
+
+第四部 刷新权限
+FLUSH PRIVILEGES;
+
+source /etc/profile
+# 或者如果你编辑的是~/.bashrc
+source ~/.bashrc
+
+
+http://103.215.76.193:37942/files
+
+http://101.55.67.134:6004/market/binance/kline/startKlineV2024
+
+http://101.55.67.134:26298/xterm
+
+===》  ps -ef|grep java
+//                ajaxReturn(response, 4000, "The current login status has expired, please login again!");
+//                return false;  临时注释掉
+
+kill -9 20985
+
+
+root     20985     1  1 Mar31 ?        01:13:17 java -Xms512m -Xmx512m -jar /4e/user.jar
+
+
+
+  http://localhost:6001/uc/api/member/initToken
+
+  http://localhost:6001/uc/api/home/bannerList
+
+   http://localhost:6001/uc/api/member/loginCallback
+
+
+<!--
+		<dependency>
+			<groupId>io.springfox</groupId>
+			<artifactId>springfox-swagger2</artifactId>
+			<version>2.9.2</version>
+		</dependency>
+		<dependency>
+			<groupId>io.springfox</groupId>
+			<artifactId>springfox-swagger-ui</artifactId>
+			<version>2.7.0</version>
+		</dependency>
+		<dependency>
+			<groupId>io.springfox</groupId>
+			<artifactId>springfox-spi</artifactId>
+			<version>2.7.0</version>
+		</dependency>
+
+
+		<dependency>
+			<groupId>com.github.xiaoymin</groupId>
+			<artifactId>swagger-bootstrap-ui</artifactId>
+			<version>1.9.3</version>
+		</dependency>
+		-->
+
+http://localhost:6001/api/member/initToken
+
+http://localhost:6001/uc/api/v2/api-docs
+
+https://16.163.212.160:25378/crontab
+
+https://okx.myshop0816.shop/uc/v2024/lockMiningOrder/shouyiV3
+
+Unable to infer base url. This is common when using dynamic servlet registration or when the API is behind an API Gateway.
+The base url is the root of where all the swagger resources are served. For e.g. if the api is available at http://example.org/api/v2/api-docs then the
+base url is http://example.org/api/. Please enter the location manually:
+
+TESLA
+
+root     25218     1  0 Feb16 ?        00:07:14 java -Xms512m -Xmx512m -jar /4e/user.jar
+
+ps -ef|grep java
+
+root     18868     1 22 13:04 ?        00:00:52 java -Xms512m -Xmx512m -jar /4e/tx.jar
+
+
+
+kill -9 4428
+
+
+
+root      4428     1  2 Jun19 ?        05:49:09 java -Xms1024m -Xmx2048m -jar /4e/market.jar
+
+
+
+demo-no1.myshop0816.shop
+
+
+ps -ef|grep java
+
+
+brew services stop nginx
+
+
+sudo kill -QUIT //主进程号
+
+sudo kill -TERM //主进程号
+
+ps -ef|grep java
+
+sudo kill -9 8075
+
+root      8075     1  6 Jun19 ?        15:12:30 java -Xms1024m -Xmx2048m -jar /4e/market.jar
+
+yum install java-1.8.0-openjdk
+wget https://downloads.apache.org/kafka/2.8.0/kafka_2.12-2.8.0.tgz
+
+sudo tar -zvxf /home/kafka_2.13-3.1.0.tgz -C  /opt/
+
+sudo ln -s /opt/kafka_2.13-3.1.0  /opt/kafka
+
+kafka_2.12-3.5.1.tgz
+
+/etc/systemd/system/kafka.service
+
+systemctl stop firewalld.service
+亿速运：yisu-647da1959e382是错误日志里面的
+127.0.0.1 yisu-647da1959e382
+
+sudo systemctl start kafka
+sudo systemctl stop kafka
+sudo systemctl status kafka
+
+/opt/kafka/bin/zookeeper-server-start.sh /opt/kafka/config/zookeeper.properties
+
+yisu-647da1959e382: yisu-647da1959e382: Name or service not known
+127.0.0.1 yisu-647da1959e382
+
+https://sgd2020.xyz/dist
+
+https://code2028.xyz/market/kline/startKline
+
+http://45.194.16.36/market/kline/startKline
+
+https://wivvuw.juyouwo.com/#/
+
+
+1、命令行界面输入命令“systemctl status firewalld.service”并按下回车键。
+
+2、然后在下方可度以查看得到“active（running）”，此时说明防火墙已经被打开了。
+
+3、在命令行中输入systemctl stop firewalld.service命令，进行关闭防火墙。
+
+4、然后再使用命令systemctl status firewalld.service，在下方出现disavtive（dead），这权样就说明防火墙已经关闭。
+
+5、再在命令行中输入命令“systemctl disable firewalld.service”命令，即可永久关闭防火墙。
+
+wsj2023
+Yysyt15555#
+
+
+hksg1900@gmail.com
+997老码农  05:59:21
+ABC123abc
+Ahayst751g#001
+火币
+
+frbghq7rnm-ac47b29a-61fb25f0-13687
+
+841adbc1-46401a72-d257517f-d00c0
+
+Access Key
+
+frbghq7rnm-ac47b29a-61fb25f0-13687
+Secret Key
+
+841adbc1-46401a72-d257517f-d00c0
+
+Account details:
+Username: okj2024
+Email: hksg1900@gmail.com
+First name: sas
+Last name: huang
+You can sign in to your profile using the username or email above plus your password.
+You may also want to reset your password.
+
+
+
+
+
+

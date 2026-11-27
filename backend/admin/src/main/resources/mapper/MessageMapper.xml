@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.MessageMapper">
+
+    <insert id="insertMessage" parameterType="com.e4.entity.Message"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO messages (sender_id, receiver_id, title, content, send_time)
+        VALUES (#{senderId}, #{receiverId}, #{title}, #{content}, #{sendTime})
+    </insert>
+
+    <select id="selectMessageById" resultType="com.e4.entity.Message">
+        SELECT id, sender_id, receiver_id, title, content, send_time, is_read
+        FROM messages
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectMessagesByReceiverId" resultType="com.e4.entity.Message">
+        SELECT id, sender_id, receiver_id, title, content, send_time, is_read
+        FROM messages
+        WHERE receiver_id = #{receiverId}
+        ORDER BY send_time DESC
+    </select>
+
+    <select id="selectMessagesBySenderId" resultType="com.e4.entity.Message">
+        SELECT id, sender_id, receiver_id, title, content, send_time, is_read
+        FROM messages
+        WHERE sender_id = #{senderId}
+        ORDER BY send_time DESC
+    </select>
+
+    <update id="updateMessageStatusToRead">
+        UPDATE messages
+        SET is_read = TRUE
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectPage" resultType="com.e4.entity.Message">
+        SELECT a.*
+        FROM messages a
+        <where>
+            <if test="email != null ">
+                AND a.email = #{email}
+            </if>
+
+
+            <if test="uid != null and uid &gt; 0">
+                AND a.receiver_id = #{uid}
+            </if>
+
+
+
+        </where>
+        order by id desc
+        LIMIT ${pageSize * (pageNo-1)},${pageSize}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM messages a
+        <where>
+            <if test="email != null ">
+                AND a.email = #{email}
+            </if>
+
+
+            <if test="uid != null and uid &gt; 0">
+                AND a.receiver_id = #{uid}
+            </if>
+
+        </where>
+    </select>
+
+
+</mapper>

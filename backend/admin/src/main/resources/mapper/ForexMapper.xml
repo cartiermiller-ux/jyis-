@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.ForexMapper">
+    <resultMap type="com.e4.entity.Forex" id="ForexResult">
+        <id property="id" column="id"/>
+        <result property="spread" column="spread"/>
+        <result property="digits" column="digits"/>
+        <result property="code" column="code"/>
+        <result property="close" column="close"/>
+
+        <result property="createDate" column="create_date"/>
+    </resultMap>
+    <resultMap type="java.lang.Integer" id="count">
+        <result column="total"/>
+    </resultMap>
+
+    <select id="selectPage" resultMap="ForexResult">
+        SELECT a.id, a.*
+        FROM t_forex a
+        <where>
+            <if test="code != null and code != ''">
+                AND a.code like concat('%', #{code}, '%')
+            </if>
+        </where>
+        order by create_date desc
+        LIMIT ${pageSize * (pageNo-1)},${pageSize}
+    </select>
+
+    <select id="selectCount" resultType="java.lang.Integer">
+        SELECT count(1) as cnt
+        FROM t_forex a
+        <where>
+            <if test="code != null and code != ''">
+                AND a.code like concat('%', #{code}, '%')
+            </if>
+        </where>
+    </select>
+</mapper>

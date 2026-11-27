@@ -1,0 +1,44 @@
+{
+  "name": "mt4-h5",
+  "version": "1.0.0",
+  "private": true,
+  "description": "uni-app Vue2 H5 build of user/ project (deploy76483) for mt4.vexus.us.com",
+  "scripts": {
+    "dev:h5": "cross-env NODE_ENV=development UNI_PLATFORM=h5 node -r ./uni-env.js ./node_modules/@vue/cli-service/bin/vue-cli-service.js uni-serve",
+    "build:h5": "cross-env NODE_ENV=production UNI_PLATFORM=h5 node -r ./uni-env.js ./node_modules/@vue/cli-service/bin/vue-cli-service.js uni-build"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "2.0.2-3081220230817001",
+    "@dcloudio/uni-h5": "2.0.2-3081220230817001",
+    "@dcloudio/uni-i18n": "2.0.2-3081220230817001",
+    "@dcloudio/uni-stat": "2.0.2-3081220230817001",
+    "core-js": "^3.8.3",
+    "element-ui": "^2.15.14",
+    "qrcodejs2": "^0.0.2",
+    "vue": "2.6.14",
+    "vuex": "^3.6.2"
+  },
+  "devDependencies": {
+    "@dcloudio/uni-cli-i18n": "^2.0.2-3081220230817001",
+    "@dcloudio/uni-cli-shared": "2.0.2-3081220230817001",
+    "@dcloudio/uni-migration": "^2.0.2-3081220230817001",
+    "@dcloudio/uni-template-compiler": "2.0.2-3081220230817001",
+    "@dcloudio/vue-cli-plugin-uni": "2.0.2-3081220230817001",
+    "@dcloudio/webpack-uni-pages-loader": "2.0.2-3081220230817001",
+    "@vue/cli-plugin-babel": "~4.5.0",
+    "@vue/cli-service": "~4.5.0",
+    "autoprefixer": "^9.8.8",
+    "copy-webpack-plugin": "^5.1.2",
+    "cross-env": "^7.0.3",
+    "postcss": "^7.0.39",
+    "postcss-comment": "^2.0.0",
+    "postcss-import": "^12.0.1",
+    "sass": "1.63.6",
+    "sass-loader": "10.5.2",
+    "vue-template-compiler": "2.6.14"
+  },
+  "browserslist": [
+    "Android >= 4.4",
+    "ios >= 9"
+  ]
+}

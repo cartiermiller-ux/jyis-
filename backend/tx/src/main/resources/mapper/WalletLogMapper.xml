@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.WalletLogMapper">
+    <select id="selectPage" resultType="com.e4.entity.WalletLog">
+        select * from wallet_log
+        <where>
+            <if test="catid != null and catid != ''">
+                AND catid = #{catid}
+            </if>
+        </where>
+    </select>
+</mapper>

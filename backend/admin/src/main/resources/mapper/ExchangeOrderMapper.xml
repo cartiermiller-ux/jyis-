@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.e4.dao.ExchangeOrderMapper">
+    <select id="selectSpotOrderPage" resultType="com.e4.entity.ExchangeOrder">
+        SELECT a.*
+        FROM exchange_order a
+        <where>
+            <if test="memberId != null and  memberId &gt; 0">
+                and a.member_id = #{memberId}
+            </if>
+            <if test="symbol != null ">
+                and a.symbol like concat('%', #{symbol}, '%')
+            </if>
+            <if test="direction != null and  direction != -1 ">
+                and a.direction = #{direction}
+            </if>
+
+
+            <if test="type != null and  type != -1 ">
+                and a.type = #{type}
+            </if>
+
+            <if test="status != null and status != -1 ">
+                and a.status = #{status}
+            </if>
+            <if test="account != null">
+                and a.account like concat('%', #{account}, '%')
+            </if>
+
+        </where>
+        order by a.create_date desc
+    </select>
+</mapper>

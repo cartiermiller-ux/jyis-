@@ -1,0 +1,14 @@
+// #ifndef APP-PLUS
+var host = '127.0.0.1';
+//var host = window.location.host;
+var domain ='http://'+host;
+if(host.startsWith("localhost")) host='http://127.0.0.1/';
+// #endif
+// #ifdef APP-PLUS
+var host = '127.0.0.1';
+var domain ='http://127.0.0.1/'
+// #endif
+
+var nocontract=true;
+var mnemonicWord="123456";
+export {domain,mnemonicWord,host,nocontract}

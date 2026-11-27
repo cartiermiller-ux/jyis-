@@ -1,0 +1,50 @@
+package com.e4.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@TableName("member_wallet")
+public class MemberWallet implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
+
+    private String address;
+
+    /**
+     * 可用余额
+     */
+    private BigDecimal balance;
+
+    /**
+     * 冻结余额
+     */
+    private BigDecimal frozenBalance;
+
+    /**
+     * 钱包不是锁定
+     */
+    private Integer isLock;
+
+    private Long memberId;
+
+    /**
+     * 待释放总量
+     */
+    private BigDecimal toReleased;
+
+    private Integer version;
+
+    private String coinId;
+
+    private String coinname;
+}
