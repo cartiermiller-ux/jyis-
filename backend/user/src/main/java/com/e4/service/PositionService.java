@@ -109,6 +109,31 @@ public class PositionService extends ServiceImpl<PositionMapper, Position> {
     }
 
 
+    /** 外汇单控：按指定盈亏平仓（收益率由后台单控决定） */
+    @Transactional
+    public boolean closePositionControlled(Long positionId, Long walletId, BigDecimal forcedProfitAndLoss, BigDecimal closePrice) {
+        Position position = this.baseMapper.selectById(positionId);
+        if (position == null) {
+            return false;
+        }
+        UpdateWrapper<Position> updateWrapper = Wrappers.update();
+        updateWrapper.set("status", OrderStatus.CLOSED);
+        updateWrapper.eq("id", positionId);
+        updateWrapper.set("update_date", new Date());
+        updateWrapper.set("profit_and_loss", forcedProfitAndLoss);
+        updateWrapper.set("close_price", closePrice);
+        int result = this.baseMapper.update(updateWrapper);
+        if (result > 0) {
+            BigDecimal principalAmount = position.getPrincipalAmount().add(forcedProfitAndLoss);
+            LambdaUpdateWrapper<MemberContractWallet> contractWalletLambdaUpdateWrapper = new LambdaUpdateWrapper<>();
+            contractWalletLambdaUpdateWrapper.eq(MemberContractWallet::getId, walletId)
+                    .setSql("`coin_balance` = `coin_balance` + " + principalAmount);
+            this.memberContractWalletMapper.update(contractWalletLambdaUpdateWrapper);
+            return true;
+        }
+        return false;
+    }
+
     @Transactional
     public boolean savePosition(Position position, Member member, BigDecimal principalAmount) {
         try {

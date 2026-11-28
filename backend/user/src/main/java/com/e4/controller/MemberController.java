@@ -20,6 +20,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.scheduling.annotation.Async;
@@ -475,54 +476,83 @@ public class MemberController extends BaseController {
     @Resource
     private RedisTemplate redisTemplate;
 
-    @Async
+    // ================= registration mail (externalized SMTP) =================
+    // Defaults target the local postfix relay on 127.0.0.1:25 (this server already
+    // relays to a working SMTP account); override via ex76483.mail.* in application.yml.
+    @Value("${ex76483.mail.enabled:true}")
+    private boolean mailEnabled;
+    @Value("${ex76483.mail.host:127.0.0.1}")
+    private String mailHost;
+    @Value("${ex76483.mail.port:25}")
+    private int mailPort;
+    @Value("${ex76483.mail.ssl:false}")
+    private boolean mailSsl;
+    @Value("${ex76483.mail.auth:false}")
+    private boolean mailAuth;
+    @Value("${ex76483.mail.username:}")
+    private String mailUsername;
+    @Value("${ex76483.mail.password:}")
+    private String mailPassword;
+    @Value("${ex76483.mail.from:noreply@vexus.us.com}")
+    private String mailFrom;
+    @Value("${ex76483.mail.from-name:Vexus}")
+    private String mailFromName;
+
+    /**
+     * Send the registration verification code. Throws on failure so that the HTTP
+     * endpoint can report an error instead of silently pretending success.
+     * The code is only written to redis AFTER the mail server accepted the message.
+     */
     public void sentEmailRegCodeV2(String email, String code) throws Exception {
-        ValueOperations valueOperations = redisTemplate.opsForValue();
-
-        final String username = "hksg1900@gmail.com";
-        final String password = "smpuwtzfevotrscc";
-
-        Properties prop = new Properties();
-        prop.put("mail.smtp.host", "smtp.gmail.com");
-        prop.put("mail.smtp.port", "465");
-        prop.put("mail.smtp.auth", "true");
-        prop.put("mail.smtp.socketFactory.port", "465");
-        prop.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
-
-        Session session = Session.getInstance(prop,
-                new Authenticator() {
-                    protected PasswordAuthentication getPasswordAuthentication() {
-                        return new PasswordAuthentication(username, password);
-                    }
-                });
-
-        try {
-
-            Message message = new MimeMessage(session);
-            message.setFrom(new InternetAddress("hksg1900@gmail.com"));
-            message.setRecipients(
-                    Message.RecipientType.TO,
-                    InternetAddress.parse(email)
-            );
-
-            Map<String, Object> model = new HashMap<>(16);
-            model.put("code", code);
-            Configuration cfg = new Configuration(Configuration.VERSION_2_3_26);
-            cfg.setClassForTemplateLoading(this.getClass(), "/templates");
-            Template template = cfg.getTemplate("bindCodeEmail.ftl");
-            String html = FreeMarkerTemplateUtils.processTemplateIntoString(template, model);
-
-            message.setSubject("HKSHP Register");
-            message.setText(html);
-            Transport.send(message);
-
-            log.info("send email for {},content:{}", email, html);
-            valueOperations.set(SysConstant.EMAIL_REG_CODE_PREFIX + email, code, 10, TimeUnit.MINUTES);
-
-
-        } catch (MessagingException e) {
-            e.printStackTrace();
+        if (!mailEnabled) {
+            throw new MessagingException("mail disabled by ex76483.mail.enabled=false");
         }
+        Session session = buildMailSession();
+        Message message = new MimeMessage(session);
+        message.setFrom(new InternetAddress(mailFrom, mailFromName, "UTF-8"));
+        message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(email));
+
+        Map<String, Object> model = new HashMap<>(16);
+        model.put("code", code);
+        model.put("year", String.valueOf(java.time.Year.now().getValue()));
+        Configuration cfg = new Configuration(Configuration.VERSION_2_3_26);
+        cfg.setClassForTemplateLoading(this.getClass(), "/templates");
+        cfg.setDefaultEncoding("UTF-8");
+        Template template = cfg.getTemplate("bindCodeEmail.ftl");
+        String html = FreeMarkerTemplateUtils.processTemplateIntoString(template, model);
+
+        message.setSubject("Verification code - " + mailFromName);
+        message.setContent(html, "text/html; charset=UTF-8");
+        Transport.send(message);
+
+        log.info("send email ok for {} from {}", email, mailFrom);
+        ValueOperations valueOperations = redisTemplate.opsForValue();
+        valueOperations.set(SysConstant.EMAIL_REG_CODE_PREFIX + email, code, 10, TimeUnit.MINUTES);
+    }
+
+    private Session buildMailSession() {
+        Properties prop = new Properties();
+        prop.put("mail.smtp.host", mailHost);
+        prop.put("mail.smtp.port", String.valueOf(mailPort));
+        prop.put("mail.smtp.connectiontimeout", "10000");
+        prop.put("mail.smtp.timeout", "20000");
+        prop.put("mail.smtp.writetimeout", "20000");
+        Authenticator auth = null;
+        if (mailAuth) {
+            prop.put("mail.smtp.auth", "true");
+            auth = new Authenticator() {
+                protected PasswordAuthentication getPasswordAuthentication() {
+                    return new PasswordAuthentication(mailUsername, mailPassword);
+                }
+            };
+        }
+        if (mailSsl) {
+            prop.put("mail.smtp.ssl.enable", "true");
+            prop.put("mail.smtp.ssl.checkserveridentity", "false");
+            prop.put("mail.smtp.socketFactory.port", String.valueOf(mailPort));
+            prop.put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
+        }
+        return Session.getInstance(prop, auth);
     }
 
     @Resource
@@ -533,32 +563,29 @@ public class MemberController extends BaseController {
     @Transactional(rollbackFor = Exception.class)
     public MessageResult sendRegEmail(HttpServletRequest request) {
         String email = request.getParameter("email");
-        log.info("===sendRegEmail1====");
-        try {
-            Assert.isTrue(ValidateUtil.isEmail(email), localeMessageSourceService.getMessage("WRONG_EMAIL"));
-            Assert.isTrue(!memberService.emailIsExist(email), localeMessageSourceService.getMessage("EMAIL_ALREADY_BOUND"));
-        } catch (Exception e) {
-            e.printStackTrace();
+        log.info("===sendRegEmail start email={}===", email);
+        if (StringUtils.isBlank(email) || !ValidateUtil.isEmail(email)) {
+            return MessageResult.error(500, "Invalid email address");
         }
-        log.info("===sendRegEmail2====");
+        email = email.trim();
+        if (memberService.emailIsExist(email)) {
+            return MessageResult.error(500, "Email already registered");
+        }
         String code = String.valueOf(GeneratorUtil.getRandomNumber(100000, 999999));
         ValueOperations valueOperations = redisTemplate.opsForValue();
         try {
             if (valueOperations.get(SysConstant.EMAIL_REG_CODE_PREFIX + email) != null) {
-                return error(localeMessageSourceService.getMessage("EMAIL_ALREADY_SEND"));
+                return MessageResult.error(500, "Verification code already sent, please retry in 10 minutes");
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("redis check failed: {}", e.getMessage());
         }
-        log.info("===sendRegEmail3====");
         try {
             sentEmailRegCodeV2(email, code);
-            log.info("===sendRegEmail4====");
         } catch (Exception e) {
-            log.error("sendRegEmail " + e.getMessage(), e);
-            e.printStackTrace();
-            return error(localeMessageSourceService.getMessage("SEND_FAILED"));
+            log.error("sendRegEmail failed for " + email + ": " + e.getMessage(), e);
+            return MessageResult.error(500, "Failed to send verification email, please try again later");
         }
-        return success(localeMessageSourceService.getMessage("SENT_SUCCESS_TEN"));
+        return MessageResult.success("Verification code sent, valid for 10 minutes");
     }
 }

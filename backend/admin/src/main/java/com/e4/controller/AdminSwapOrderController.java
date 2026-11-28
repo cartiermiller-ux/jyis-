@@ -95,6 +95,29 @@ public class AdminSwapOrderController extends BaseController {
 
         IPage<ContractOrderEntrust> iPage = contractOrderEntrustService.selectOrderPageV2(memberId, contractCoinId, pageNo, pageSize,-1,status,direction,type,account);
 
+        // [永续合约单控] 附加单控信息，供后台列表显示
+        try {
+            org.springframework.data.redis.core.ValueOperations valueOperations = redisTemplate.opsForValue();
+            long nowMs = System.currentTimeMillis();
+            if (iPage != null && iPage.getRecords() != null) {
+                for (ContractOrderEntrust order : iPage.getRecords()) {
+                    Object obj = valueOperations.get("contractOrderControl:" + order.getId());
+                    if (obj == null) {
+                        continue;
+                    }
+                    JSONObject cfg = JSONObject.parseObject(obj.toString());
+                    long endMs = cfg.getLongValue("endMs");
+                    order.setControlEndMs(endMs);
+                    order.setControlTargetPrice(BigDecimal.valueOf(cfg.getDoubleValue("targetPrice")).setScale(4, RoundingMode.HALF_UP));
+                    order.setControlTargetRate(BigDecimal.valueOf(cfg.getDoubleValue("targetRate")).setScale(2, RoundingMode.HALF_UP));
+                    order.setControlTrend("up".equals(cfg.getString("trend")) ? "拉高" : "拉低");
+                    order.setControlStatus(endMs > nowMs ? "控制中" : "已到期");
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
         MessageResult messageResult = MessageResult.success();
         messageResult.setData(iPage);
         return messageResult;

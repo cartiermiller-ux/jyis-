@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.e4.entity.Forex;
 import com.e4.service.ForexService;
+import com.e4.teach.TeachingScenarioService;
 import com.e4.utils.AppConfig;
 import com.e4.utils.GeneratorUtil;
 import com.e4.utils.HttpClientUtil;
@@ -92,6 +93,9 @@ public class ForexController {
 
     @Resource
     private ForexService forexService;
+
+    @Autowired
+    private TeachingScenarioService teachingScenarioService;
     @Autowired
     private RedisTemplate redisTemplate;
 
@@ -100,7 +104,7 @@ public class ForexController {
     @RequestMapping("/forex/getPrice2")
     public MessageResult getPrice2(@RequestParam("code") String code){
         ValueOperations valueOperations = redisTemplate.opsForValue();
-        ForexVO data = (ForexVO) valueOperations.get(code);
+        ForexVO data = teachingScenarioService.applyForexOverride(code, (ForexVO) valueOperations.get(code));
 
         MessageResult messageResult=MessageResult.success();
         messageResult.setData(data);
@@ -111,7 +115,7 @@ public class ForexController {
     @RequestMapping("/forex/getPrice")
     public MessageResult getPrice(@RequestParam("code") String code){
         ValueOperations valueOperations = redisTemplate.opsForValue();
-        ForexVO data = (ForexVO) valueOperations.get(code);
+        ForexVO data = teachingScenarioService.applyForexOverride(code, (ForexVO) valueOperations.get(code));
         Forex forex= this.forexService.findByCode(code);
         Integer digits= forex.getDigits();
         data.setDigits(digits);
@@ -139,7 +143,7 @@ public class ForexController {
         if(data!=null&&data.size()>0) {
             for (Forex stock:data) {
                 String code=stock.getCode();
-                ForexVO stockRedis = (ForexVO) valueOperations.get(code);
+                ForexVO stockRedis = teachingScenarioService.applyForexOverride(code, (ForexVO) valueOperations.get(code));
                 if (stockRedis != null) {
                     Integer digits= 5;//保留几位小数
                     if (digits>0){
@@ -204,6 +208,12 @@ public class ForexController {
             Integer ret=valuesJO.getInteger("ret");
             JSONObject dataJO=valuesJO.getJSONObject("data");
             JSONArray kline_list = dataJO.getJSONArray("kline_list");
+            // [教学行情模拟] 外汇K线覆盖
+            try {
+                kline_list = teachingScenarioService.overlayForexKline(code, kline_list);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
 //            for (int i = 0; i < kline_list.size(); i++) {
 //                JSONObject kline = kline_list.getJSONObject(i);
 //                Date datetime = kline.getDate("datetime");

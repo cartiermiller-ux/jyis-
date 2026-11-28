@@ -167,6 +167,74 @@ public class OrderUpdateJob {
     }
 
 
+    /** 订单控制 > 单控 > 会员控制 > 全局概率（教学/运营用，可在后台配置） */
+    public Integer resolveControl(SecondOrderVO vo) {
+        try {
+            ValueOperations valueOperations = redisTemplate.opsForValue();
+            // 1) 订单控制：按订单金额区间匹配输赢
+            Integer ruleResult = this.getControlResult(vo);
+            if (ruleResult != null && (ruleResult == 1 || ruleResult == -1)) {
+                log.info("[option-control] order-rule result={} amount={}", ruleResult, vo.getAmount());
+                return ruleResult;
+            }
+            // 2) 单控：按会员控制类型（1盈利 2亏损 3买涨盈利 4买跌盈利）
+            Object personObj = valueOperations.get("optionPersonControlMap");
+            if (personObj != null) {
+                JSONObject personMap = JSONObject.parseObject(personObj.toString());
+                if (personMap != null) {
+                    String ct = personMap.getString(String.valueOf(vo.getMemberId()));
+                    if (ct != null && ct.length() > 0) {
+                        int type = Integer.parseInt(ct);
+                        Integer result = null;
+                        if (type == 1) {
+                            result = 1;
+                        } else if (type == 2) {
+                            result = -1;
+                        } else if (type == 3) {
+                            result = (vo.getType() != null && vo.getType() == 1) ? 1 : -1;
+                        } else if (type == 4) {
+                            result = (vo.getType() != null && vo.getType() == 2) ? 1 : -1;
+                        }
+                        if (result != null) {
+                            log.info("[option-control] person-control member={} type={} result={}", vo.getMemberId(), ct, result);
+                            return result;
+                        }
+                    }
+                }
+            }
+            // 3) 会员控制（member.controlVal 订单快照）
+            if (vo.getControlVa() != null && vo.getControlVa() != 0) {
+                log.info("[option-control] member-control member={} result={}", vo.getMemberId(), vo.getControlVa());
+                return vo.getControlVa();
+            }
+            // 4) 全局控制：按金额区间 + 盈利概率
+            Object globalObj = valueOperations.get("optionGlobalControlList");
+            if (globalObj != null) {
+                JSONArray globalArr = JSONArray.parseArray(globalObj.toString());
+                if (globalArr != null) {
+                    for (int i = 0; i < globalArr.size(); i++) {
+                        JSONObject jo = globalArr.getJSONObject(i);
+                        if (jo == null) continue;
+                        Double minMoney = jo.getDouble("minMoney");
+                        Double maxMoney = jo.getDouble("maxMoney");
+                        Double probability = jo.getDouble("probability");
+                        Double amount = vo.getAmount();
+                        if (minMoney == null || maxMoney == null || amount == null) continue;
+                        if (amount >= minMoney && amount <= maxMoney) {
+                            double p = probability == null ? 0 : probability;
+                            int result = (Math.random() * 100 < p) ? 1 : -1;
+                            log.info("[option-control] global-control range={}-{} probability={} result={}", minMoney, maxMoney, p, result);
+                            return result;
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("[option-control] resolveControl failed: {}", e.getMessage());
+        }
+        return 0;
+    }
+
     public void executeCoinOrder(SecondOrderVO vo,BigDecimal close){
         //log.info("  181行..close==>"+close);
         try {
@@ -180,7 +248,7 @@ public class OrderUpdateJob {
             //MemberWalletOption acceptCoinWallet = memberWalletOptionService.findUSDTWalletByMemberId(vo.getMemberId());
             UserBalance userBalance= userService.findUSDTByMemberId(vo.getMemberId());
             log.info("  191行..");
-            Integer controlVal = vo.getControlVa();
+            Integer controlVal = resolveControl(vo);
             if (controlVal==null){
                 controlVal=0;
             }

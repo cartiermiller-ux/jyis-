@@ -1,6 +1,7 @@
 package com.e4.controller;
 
 import com.e4.service.BIBMarketService;
+import com.e4.teach.TeachingScenarioService;
 import com.e4.utils.GateIOTools;
 import com.e4.utils.DateUtil;
 import com.e4.utils.MessageResult;
@@ -11,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
@@ -24,6 +26,9 @@ import java.util.List;
 public class BIBKlineController {
     @Resource
     private BIBMarketService bibMarketService;
+
+    @Autowired
+    private TeachingScenarioService teachingScenarioService;
     //http://127.0.0.1:6004/market/binance/kline/findKline?symbol=XAUUSD&fromTime=1&toTime=1750949977000&period=1m
     //https://java.testmall.xyz/market/binance/kline/findKline?symbol=btc&fromTime=1&toTime=2693422180000&period=1m
     //后台查询管理员添加的自定义行情
@@ -70,6 +75,13 @@ public class BIBKlineController {
 
         Double max=Double.valueOf(maxPrice);
         Double min=Double.valueOf(minPrice);
+
+        // [教学行情模拟] 若 symbol 是外汇代码/平台币种，则登记实时行情模拟场景（拉盘）
+        try {
+            teachingScenarioService.register(symbol, fromDateLong, toDateLong, min, max, true);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
         Long minute=(Long)((toDateLong-fromDateLong)/60000);
 

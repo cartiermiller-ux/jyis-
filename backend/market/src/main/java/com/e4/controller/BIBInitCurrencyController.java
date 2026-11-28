@@ -8,6 +8,7 @@ import com.e4.connector.client.SpotClient;
 import com.e4.connector.client.impl.SpotClientImpl;
 import com.e4.entity.Currencys;
 import com.e4.service.CurrencyService;
+import com.e4.teach.TeachingScenarioService;
 import com.e4.utils.MessageResult;
 
 import com.e4.vo.BIBCoin;
@@ -37,6 +38,10 @@ import java.util.LinkedHashMap;
 @Slf4j
 @RestController
 public class BIBInitCurrencyController {
+
+    @Autowired
+    private TeachingScenarioService teachingScenarioService;
+
     @RequestMapping("/binance/redis/getHomeQuotations")
     public MessageResult getHomeQuotations() {
         List<Currencys> coinList=currencyService.findHomeAll();
@@ -54,7 +59,7 @@ public class BIBInitCurrencyController {
 
 
                 try {
-                    BIBCoin coin = (BIBCoin) valueOperations.get(coinName);//0
+                    BIBCoin coin = teachingScenarioService.applyCoinOverride(coinName, (BIBCoin) valueOperations.get(coinName));//0
                     if (coin != null) {
                         list.add(coin);
                     }
@@ -89,7 +94,7 @@ public class BIBInitCurrencyController {
 
 
                 try {
-                    BIBCoin coin = (BIBCoin) valueOperations.get(coinName);//0
+                    BIBCoin coin = teachingScenarioService.applyCoinOverride(coinName, (BIBCoin) valueOperations.get(coinName));//0
                     if (coin != null) {
                         list.add(coin);
                     }
@@ -118,7 +123,7 @@ public class BIBInitCurrencyController {
                 String name=coin.getName();
                 name=name.toLowerCase();
                 try {
-                    BIBCoin redisCoin = (BIBCoin) valueOperations.get(name);
+                    BIBCoin redisCoin = teachingScenarioService.applyCoinOverride(name, (BIBCoin) valueOperations.get(name));
                     if (redisCoin != null) {
                         newList.add(redisCoin);
                     }
@@ -354,7 +359,7 @@ public class BIBInitCurrencyController {
         List<BIBCoin> list = new ArrayList<>();
         ValueOperations valueOperations=redisTemplate.opsForValue();
         try {
-            BIBCoin btc = (BIBCoin) valueOperations.get("btc");//0
+            BIBCoin btc = teachingScenarioService.applyCoinOverride("btc", (BIBCoin) valueOperations.get("btc"));//0
             if (btc!=null) {
                 list.add(btc);
             }
@@ -362,7 +367,7 @@ public class BIBInitCurrencyController {
             e.printStackTrace();
         }
         try {
-            BIBCoin eth = (BIBCoin) valueOperations.get("eth");//1
+            BIBCoin eth = teachingScenarioService.applyCoinOverride("eth", (BIBCoin) valueOperations.get("eth"));//1
             if (eth!=null) {
                 list.add(eth);
             }
@@ -370,7 +375,7 @@ public class BIBInitCurrencyController {
             e.printStackTrace();
         }
         try {
-            BIBCoin trump = (BIBCoin) valueOperations.get("trump");//5
+            BIBCoin trump = teachingScenarioService.applyCoinOverride("trump", (BIBCoin) valueOperations.get("trump"));//5
             if (trump==null){
                 trump=new BIBCoin();
                 trump.setCurrencyName("TRUMP");
@@ -383,7 +388,7 @@ public class BIBInitCurrencyController {
 
 
         try {
-            BIBCoin ltc = (BIBCoin) valueOperations.get("ltc");//4
+            BIBCoin ltc = teachingScenarioService.applyCoinOverride("ltc", (BIBCoin) valueOperations.get("ltc"));//4
             if (ltc!=null) {
                 list.add(ltc);
             }
@@ -395,7 +400,7 @@ public class BIBInitCurrencyController {
 
 
         try {
-            BIBCoin etc = (BIBCoin) valueOperations.get("etc");
+            BIBCoin etc = teachingScenarioService.applyCoinOverride("etc", (BIBCoin) valueOperations.get("etc"));
             if (etc!=null) {
                 list.add(etc);
             }
@@ -539,7 +544,7 @@ public class BIBInitCurrencyController {
     @RequestMapping("/binance/redis/getLatestQuotation")
     public MessageResult getLatestQuotation(@Param("coin") String coin) {
         ValueOperations valueOperations=redisTemplate.opsForValue();
-        BIBCoin resultCoin = (BIBCoin) valueOperations.get(coin);
+        BIBCoin resultCoin = teachingScenarioService.readCoin(coin, valueOperations);
 
 
         MessageResult messageResult = MessageResult.success();
@@ -556,7 +561,7 @@ public class BIBInitCurrencyController {
         list.clear();
         ValueOperations valueOperations=redisTemplate.opsForValue();
         try {
-            BIBCoin btc = (BIBCoin) valueOperations.get("btc");//0
+            BIBCoin btc = teachingScenarioService.applyCoinOverride("btc", (BIBCoin) valueOperations.get("btc"));//0
             if (btc!=null) {
                 list.add(btc);
             }
@@ -564,7 +569,7 @@ public class BIBInitCurrencyController {
             e.printStackTrace();
         }
         try {
-            BIBCoin eth = (BIBCoin) valueOperations.get("eth");//1
+            BIBCoin eth = teachingScenarioService.applyCoinOverride("eth", (BIBCoin) valueOperations.get("eth"));//1
             if (eth!=null) {
                 list.add(eth);
             }
@@ -572,7 +577,7 @@ public class BIBInitCurrencyController {
             e.printStackTrace();
         }
         try {
-            BIBCoin shib = (BIBCoin) valueOperations.get("shib");//2
+            BIBCoin shib = teachingScenarioService.applyCoinOverride("shib", (BIBCoin) valueOperations.get("shib"));//2
             if (shib!=null) {
                 list.add(shib);
             }else{
@@ -589,7 +594,7 @@ public class BIBInitCurrencyController {
             e.printStackTrace();
         }
         try {
-            BIBCoin trx = (BIBCoin) valueOperations.get("trx");//3
+            BIBCoin trx = teachingScenarioService.applyCoinOverride("trx", (BIBCoin) valueOperations.get("trx"));//3
             if (trx!=null) {
                 list.add(trx);
             }
@@ -597,7 +602,7 @@ public class BIBInitCurrencyController {
             e.printStackTrace();
         }
         try {
-            BIBCoin ltc = (BIBCoin) valueOperations.get("ltc");//4
+            BIBCoin ltc = teachingScenarioService.applyCoinOverride("ltc", (BIBCoin) valueOperations.get("ltc"));//4
             if (ltc!=null) {
                 list.add(ltc);
             }
@@ -605,7 +610,7 @@ public class BIBInitCurrencyController {
             e.printStackTrace();
         }
         try {
-            BIBCoin ada = (BIBCoin) valueOperations.get("ada");//5
+            BIBCoin ada = teachingScenarioService.applyCoinOverride("ada", (BIBCoin) valueOperations.get("ada"));//5
             if (ada==null){
                 ada=new BIBCoin();
                 ada.setCurrencyName("ADA");
@@ -616,7 +621,7 @@ public class BIBInitCurrencyController {
             e.printStackTrace();
         }
         try {
-            BIBCoin doge = (BIBCoin) valueOperations.get("doge");//6
+            BIBCoin doge = teachingScenarioService.applyCoinOverride("doge", (BIBCoin) valueOperations.get("doge"));//6
             if (doge==null){
                 doge=new BIBCoin();
                 doge.setId(47L);
@@ -633,7 +638,7 @@ public class BIBInitCurrencyController {
             e.printStackTrace();
         }
         try {
-            BIBCoin iota = (BIBCoin) valueOperations.get("iota");//7
+            BIBCoin iota = teachingScenarioService.applyCoinOverride("iota", (BIBCoin) valueOperations.get("iota"));//7
             if (iota!=null){
                 iota.setCurrencyName("IOTA");
                 iota.setId(77L);
@@ -644,7 +649,7 @@ public class BIBInitCurrencyController {
         }
 
         try {
-            BIBCoin etc = (BIBCoin) valueOperations.get("etc");
+            BIBCoin etc = teachingScenarioService.applyCoinOverride("etc", (BIBCoin) valueOperations.get("etc"));
             if (etc!=null) {
                 list.add(etc);
             }
@@ -652,7 +657,7 @@ public class BIBInitCurrencyController {
             e.printStackTrace();
         }
         try {
-            BIBCoin sol = (BIBCoin) valueOperations.get("sol");
+            BIBCoin sol = teachingScenarioService.applyCoinOverride("sol", (BIBCoin) valueOperations.get("sol"));
             if (sol!=null) {
                 list.add(sol);
             }
@@ -661,7 +666,7 @@ public class BIBInitCurrencyController {
         }
 
         try {
-            BIBCoin eos = (BIBCoin) valueOperations.get("eos");
+            BIBCoin eos = teachingScenarioService.applyCoinOverride("eos", (BIBCoin) valueOperations.get("eos"));
             if (eos!=null) {
                 list.add(eos);
             }
@@ -669,7 +674,7 @@ public class BIBInitCurrencyController {
             e.printStackTrace();
         }
         try {
-            BIBCoin fil = (BIBCoin) valueOperations.get("fil");
+            BIBCoin fil = teachingScenarioService.applyCoinOverride("fil", (BIBCoin) valueOperations.get("fil"));
             if (fil!=null) {
                 list.add(fil);
             }

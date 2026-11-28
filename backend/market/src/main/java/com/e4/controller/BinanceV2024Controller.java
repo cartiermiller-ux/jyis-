@@ -16,6 +16,8 @@ import com.e4.utils.MessageResult;
 import com.e4.vo.BIBCoin;
 import com.e4.vo.BIBKline;
 import com.e4.ws.WebSocket2;
+import com.e4.teach.TeachingScenarioService;
+import org.springframework.beans.factory.annotation.Autowired;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -45,6 +47,9 @@ public class BinanceV2024Controller {
 
     @Resource
     private WebSocket2 webSocket;
+
+    @Autowired
+    private TeachingScenarioService teachingScenarioService;
 
     public Map<String, List> getReallyJSONDepth(String event) {
         JSONObject jo = JSONObject.parseObject(event);
@@ -330,6 +335,14 @@ public class BinanceV2024Controller {
                     }
 
 
+                    // [教学行情模拟] 若存在生效中的模拟场景，用模拟价替换真实行情推送，避免真实行情覆盖模拟价
+                    try {
+                        if (teachingScenarioService.isActive("coin", currencyName.toLowerCase())) {
+                            teachingScenarioService.rewriteKlineMessage(obj, currencyName);
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
                     webSocket.sendAllMessage(obj.toJSONString());
 
                     //log.info("time===>111111111111");

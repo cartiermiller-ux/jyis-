@@ -1,5 +1,7 @@
 package com.e4.controller;
 
+import com.e4.teach.TeachingScenarioService;
+
 import com.e4.entity.Stock;
 import com.e4.utils.MessageResult;
 import com.e4.vo.ForexVO;
@@ -18,6 +20,10 @@ import java.util.List;
 @Slf4j
 @RestController
 public class MarketHomeController {
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private TeachingScenarioService teachingScenarioService;
+
 
     @ResponseBody
     @RequestMapping("/stock/getOneStockForex")
@@ -39,15 +45,15 @@ public class MarketHomeController {
         List<ForexVO> stockHqList = new ArrayList<>();
         ValueOperations valueOperations = redisTemplate.opsForValue();
 
-        ForexVO aapl = (ForexVO) valueOperations.get("GOLD");
+        ForexVO aapl = teachingScenarioService.applyForexOverride("GOLD", (ForexVO) valueOperations.get("GOLD"));
         if (aapl != null) {
             stockHqList.add(aapl);
         }
-        ForexVO usoil = (ForexVO) valueOperations.get("USOIL");
+        ForexVO usoil = teachingScenarioService.applyForexOverride("USOIL", (ForexVO) valueOperations.get("USOIL"));
         if (usoil != null) {
             stockHqList.add(usoil);
         }
-        ForexVO ngas = (ForexVO) valueOperations.get("NGAS");
+        ForexVO ngas = teachingScenarioService.applyForexOverride("NGAS", (ForexVO) valueOperations.get("NGAS"));
         if (ngas != null) {
             stockHqList.add(ngas);
         }
@@ -64,34 +70,34 @@ public class MarketHomeController {
         ValueOperations valueOperations = redisTemplate.opsForValue();
 
 
-        ForexVO googl = (ForexVO) valueOperations.get("USDCAD");
+        ForexVO googl = teachingScenarioService.applyForexOverride("USDCAD", (ForexVO) valueOperations.get("USDCAD"));
         if (googl != null) {
             stockHqList.add(googl);
         }
 
-        ForexVO tsla = (ForexVO) valueOperations.get("AUDJPY");
+        ForexVO tsla = teachingScenarioService.applyForexOverride("AUDJPY", (ForexVO) valueOperations.get("AUDJPY"));
         if (tsla != null) {
             stockHqList.add(tsla);
         }
 
-        ForexVO eurusd = (ForexVO) valueOperations.get("EURUSD");
+        ForexVO eurusd = teachingScenarioService.applyForexOverride("EURUSD", (ForexVO) valueOperations.get("EURUSD"));
         if (eurusd != null) {
             stockHqList.add(eurusd);
         }
 
 
-        ForexVO usdchf = (ForexVO) valueOperations.get("EURCHF");
+        ForexVO usdchf = teachingScenarioService.applyForexOverride("EURCHF", (ForexVO) valueOperations.get("EURCHF"));
         if (usdchf != null) {
             stockHqList.add(usdchf);
         }
 
-        ForexVO usdhkd = (ForexVO) valueOperations.get("EURAUD");
+        ForexVO usdhkd = teachingScenarioService.applyForexOverride("EURAUD", (ForexVO) valueOperations.get("EURAUD"));
         if (usdhkd != null) {
             stockHqList.add(usdhkd);
         }
 
 
-        ForexVO usdsgd = (ForexVO) valueOperations.get("CADCHF");
+        ForexVO usdsgd = teachingScenarioService.applyForexOverride("CADCHF", (ForexVO) valueOperations.get("CADCHF"));
         if (usdsgd != null) {
             stockHqList.add(usdsgd);
         }

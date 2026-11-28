@@ -7,6 +7,7 @@ import com.e4.PrivateConfig;
 import com.e4.connector.client.SpotClient;
 import com.e4.connector.client.impl.SpotClientImpl;
 import com.e4.service.BIBMarketService;
+import com.e4.teach.TeachingScenarioService;
 import com.e4.utils.DateUtil;
 import com.e4.utils.MessageResult;
 import com.e4.vo.BIBKline;
@@ -33,6 +34,9 @@ public class BinanceController {
 
     @Resource
     private BIBMarketService bibMarketService;
+
+    @Autowired
+    private TeachingScenarioService teachingScenarioService;
 
     //     http://192.168.1.4:6004/market/binance/history/kline1mJob  http://192.168.41.2/#/
     //    https://hq.shmall.xyz/market/binance/history/kline1mJob
@@ -947,6 +951,16 @@ public class BinanceController {
         long last24H=now.getTime()-86400000;
         String destSymbol=StringUtils.replace(coin, "usdt", "");//去掉反斜杠
         destSymbol=destSymbol.toLowerCase();
+        // [教学行情模拟] 若该币种存在生效中的模拟场景，则把K线覆盖为模拟走势
+        try {
+            String teachSymbol = destSymbol == null ? null : destSymbol.toUpperCase();
+            if (teachSymbol != null && teachSymbol.endsWith("USDT")) {
+                teachSymbol = teachSymbol.substring(0, teachSymbol.length() - 4);
+            }
+            jsonArray = teachingScenarioService.overlayCoinKline(teachSymbol == null ? null : teachSymbol.toLowerCase(), jsonArray);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         log.info("查询条件destSymbol==>"+destSymbol+"  period=>"+period+"  last24H==>"+last24H+"  now.getTime()=>"+now.getTime());
         String platformCoin= request.getParameter("platformCoin");
         List<BIBKline> list=null;

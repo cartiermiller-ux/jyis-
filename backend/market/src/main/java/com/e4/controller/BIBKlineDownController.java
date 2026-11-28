@@ -1,6 +1,7 @@
 package com.e4.controller;
 
 import com.e4.service.BIBMarketService;
+import com.e4.teach.TeachingScenarioService;
 import com.e4.utils.BIBTools;
 import com.e4.utils.DateUtil;
 import com.e4.utils.MessageResult;
@@ -23,6 +24,9 @@ import java.util.Date;
 public class BIBKlineDownController {
     @Autowired
     private BIBMarketService bibMarketService;
+
+    @Autowired
+    private TeachingScenarioService teachingScenarioService;
 
     //保存下降的K线数据
     @RequestMapping("/binance/kline/saveDownKline")
@@ -53,6 +57,13 @@ public class BIBKlineDownController {
 
         Double max=Double.valueOf(maxPrice);
         Double min=Double.valueOf(minPrice);
+
+        // [教学行情模拟] 拉低场景
+        try {
+            teachingScenarioService.register(symbol, fromDateLong, toDateLong, min, max, false);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
         Long minute=(Long)((toDateLong-fromDateLong)/60000);
 

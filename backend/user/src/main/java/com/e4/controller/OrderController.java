@@ -4,6 +4,7 @@ import cn.dev33.satoken.stp.StpUtil;
 
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.e4.entity.*;
 import com.e4.service.*;
 import com.e4.utils.MessageResult;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Date;
 import java.util.List;
 
@@ -71,6 +73,31 @@ public class OrderController extends BaseController {
             BigDecimal currentPrice= this.getPrice(symbol);
 
             MemberContractWallet memberWallet = memberContractWalletService.findUSDTWalletByMemberId(memberId);
+
+            // [外汇单控] 若该订单设置了单控且控制未到期，则按单控收益率平仓
+            try {
+                Object controlObj = redisTemplate.opsForValue().get("forexOrderControl:" + positionId);
+                if (controlObj != null) {
+                    JSONObject cfg = JSONObject.parseObject(controlObj.toString());
+                    if (cfg.getLongValue("endMs") > System.currentTimeMillis()) {
+                        Position position = this.positionService.getById(positionId);
+                        if (position != null && position.getMemberId() != null
+                                && position.getMemberId().equals(memberId)
+                                && position.getStatus() != null && position.getStatus() == 1) {
+                            BigDecimal principal = position.getPrincipalAmount();
+                            BigDecimal rate = BigDecimal.valueOf(cfg.getDoubleValue("targetRate"));
+                            BigDecimal forced = principal.multiply(rate).divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
+                            boolean ok = this.positionService.closePositionControlled(positionId, memberWallet.getId(), forced, currentPrice);
+                            if (ok) {
+                                redisTemplate.delete("forexOrderControl:" + positionId);
+                                return MessageResult.success();
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
 
             boolean result = this.positionService.closePosition(positionId,memberWallet.getId(),currentPrice);
 
@@ -289,6 +316,33 @@ public class OrderController extends BaseController {
             Long memberId = StpUtil.getLoginIdAsLong();
             String symbol = request.getParameter("symbol");
             List<Position> list = this.positionService.getPositionList(status, memberId,symbol);
+
+            // [外汇单控] 控制窗口内，持仓列表返回按目标收益率计算的盈亏
+            try {
+                ValueOperations valueOperations = redisTemplate.opsForValue();
+                long nowMs = System.currentTimeMillis();
+                if (list != null && list.size() > 0) {
+                    for (Position position : list) {
+                        if (position.getStatus() == null || position.getStatus() != 1) {
+                            continue;
+                        }
+                        Object obj = valueOperations.get("forexOrderControl:" + position.getId());
+                        if (obj == null) {
+                            continue;
+                        }
+                        JSONObject cfg = JSONObject.parseObject(obj.toString());
+                        long endMs = cfg.getLongValue("endMs");
+                        if (endMs > nowMs && position.getPrincipalAmount() != null) {
+                            BigDecimal pnl = position.getPrincipalAmount()
+                                    .multiply(BigDecimal.valueOf(cfg.getDoubleValue("targetRate")))
+                                    .divide(BigDecimal.valueOf(100), 4, RoundingMode.HALF_UP);
+                            position.setProfitAndLoss(pnl);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
 
             MessageResult messageResult = MessageResult.success();
             messageResult.setData(list);

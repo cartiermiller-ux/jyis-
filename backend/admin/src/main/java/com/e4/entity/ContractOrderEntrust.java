@@ -174,4 +174,16 @@ public class ContractOrderEntrust implements Serializable {
      * 原始平台币
      */
     private String orignalSymbol;
+
+    // ---------- 永续合约单控（非数据库字段） ----------
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private java.math.BigDecimal controlTargetPrice;
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private java.math.BigDecimal controlTargetRate;
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private java.lang.Long controlEndMs;
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private java.lang.String controlTrend;
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private java.lang.String controlStatus;
 }
