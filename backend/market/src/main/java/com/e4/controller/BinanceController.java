@@ -952,12 +952,14 @@ public class BinanceController {
         String destSymbol=StringUtils.replace(coin, "usdt", "");//去掉反斜杠
         destSymbol=destSymbol.toLowerCase();
         // [教学行情模拟] 若该币种存在生效中的模拟场景，则把K线覆盖为模拟走势
+        String teachSymbolFinal = null;
         try {
             String teachSymbol = destSymbol == null ? null : destSymbol.toUpperCase();
             if (teachSymbol != null && teachSymbol.endsWith("USDT")) {
                 teachSymbol = teachSymbol.substring(0, teachSymbol.length() - 4);
             }
-            jsonArray = teachingScenarioService.overlayCoinKline(teachSymbol == null ? null : teachSymbol.toLowerCase(), jsonArray);
+            teachSymbolFinal = teachSymbol == null ? null : teachSymbol.toLowerCase();
+            jsonArray = teachingScenarioService.overlayCoinKline(teachSymbolFinal, jsonArray);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -1026,6 +1028,15 @@ public class BinanceController {
         }
 
 
+
+        // [教学行情模拟] 上面的“修复最新价格”逻辑会覆盖模拟价，最后再叠加一次教学场景
+        if (teachSymbolFinal != null) {
+            try {
+                jsonArray = teachingScenarioService.overlayCoinKline(teachSymbolFinal, jsonArray);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
 
         MessageResult messageResult = MessageResult.success();
         messageResult.setCode(0);

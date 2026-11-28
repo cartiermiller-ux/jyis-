@@ -395,7 +395,7 @@
       >
       </el-pagination>
 
-    <el-dialog v-model="controlDialog.visible" title="永续合约单控（按订单控制目标价 / 收益率 / 走势）" width="620px">
+    <el-dialog v-model="controlDialog.visible" title="永续合约单控（按订单控制目标价 / 收益率 / 走势）" width="900px">
       <el-form label-width="130px">
         <el-form-item label="订单信息">
           <span>{{ controlDialog.account }} / {{ controlDialog.symbol }}USDT / {{ controlDialog.direction === 0 ? '做多' : '做空' }} / 开仓价 {{ controlDialog.openPrice }} / {{ controlDialog.leverage }}x</span>
@@ -431,6 +431,13 @@
           <el-input v-model="controlDialog.remark" placeholder="选填" />
         </el-form-item>
       </el-form>
+      <div class="contract-kline-preview-panel">
+        <div class="contract-kline-preview-title">拉盘/砸盘 K线时长演变（{{ controlDialog.durationMinutes }} 分钟）</div>
+        <KlinePreview v-if="contractPreview" v-bind="contractPreview" :height="330" />
+        <div class="contract-kline-preview-empty" v-else>
+          填写「目标价 / 拉高拉低点数 / 目标收益率」后，这里会显示该合约订单的模拟K线走势
+        </div>
+      </div>
       <template #footer>
         <el-button @click="controlDialog.visible = false">取消</el-button>
         <el-button v-if="controlDialog.active" type="warning" @click="cancelControl">取消单控</el-button>
@@ -444,7 +451,8 @@
 </template>
 
 <script setup lang="ts" name="orderEntrustPage">
-import {defineAsyncComponent, reactive, onMounted, ref} from 'vue';
+import {computed, defineAsyncComponent, reactive, onMounted, ref} from 'vue';
+import KlinePreview from '/@/components/klinePreview/KlinePreview.vue';
 import {ElMessageBox, ElMessage} from 'element-plus';
 import {useSwapApi} from '/@/api/swap';
 import dtime from 'time-formater'
@@ -627,6 +635,33 @@ const controlDialog = reactive({
   remark: '',
   active: false,
 });
+const contractPreview = computed(() => {
+  const open = Number(controlDialog.openPrice);
+  if (!Number.isFinite(open) || open <= 0) return null;
+  const tp = Number(controlDialog.targetPrice);
+  const pts = Number(controlDialog.points);
+  const rate = Number(controlDialog.targetRate);
+  let target: number | null = null;
+  if (Number.isFinite(tp) && tp > 0) {
+    target = tp;
+  } else if (Number.isFinite(pts) && pts !== 0) {
+    target = open + pts;
+  } else if (Number.isFinite(rate) && rate !== 0) {
+    const dir = controlDialog.direction === 0 ? 1 : -1;
+    const lev = Number(controlDialog.leverage) || 20;
+    target = open * (1 + (rate / 100 / lev) * dir);
+  }
+  if (target === null || !Number.isFinite(target) || target <= 0) return null;
+  return {
+    symbol: controlDialog.symbol,
+    openPrice: open,
+    targetPrice: target,
+    durationMinutes: controlDialog.durationMinutes || 10,
+    direction: target >= open ? 'up' : 'down',
+    height: 430,
+  };
+});
+
 const openControl = (row: any) => {
   controlDialog.orderId = row.id;
   controlDialog.account = row.account || '';
@@ -730,5 +765,34 @@ onMounted(() => {
   color: var(--el-text-color-secondary);
   font-size: 14px;
   margin-bottom: 20px;
+}
+</style>
+
+<style scoped>
+.contract-kline-preview-panel {
+  margin-top: 14px;
+  padding: 10px;
+  background: #fafafa;
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+}
+.contract-kline-preview-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 8px;
+}
+.contract-kline-preview-empty {
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #909399;
+  background: #fff;
+  border: 1px dashed #dcdfe6;
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 0 20px;
+  text-align: center;
 }
 </style>

@@ -91,6 +91,14 @@
 					<el-button type="primary" @click="onSubmit" size="default">提交</el-button>
 				</span>
 
+        <div class="kline-preview-panel" v-if="klinePreview">
+          <div class="kline-preview-panel-title">模拟拉盘走势预览（{{ klinePreview.durationMinutes }} 分钟）</div>
+          <KlinePreview v-bind="klinePreview" />
+        </div>
+        <div class="kline-preview-empty" v-else>
+          填写「最低价格 / 最高价格 / 开始时间 / 结束时间」后，这里会显示拉盘/砸盘的模拟K线走势
+        </div>
+
 
 
 
@@ -108,7 +116,8 @@
 </template>
 
 <script setup lang="ts" name="kline_control_index">
-import {onMounted, reactive, ref} from 'vue';
+import {computed, onMounted, reactive, ref} from 'vue';
+import KlinePreview from '/@/components/klinePreview/KlinePreview.vue';
 import {ElMessage, ElMessageBox, UploadProps} from 'element-plus'
 
 import { useKlineControlApi } from '/@/api/kline_control';
@@ -137,6 +146,39 @@ const getPriceFn = () => {
 
   }).catch(err => {})
 }
+
+// 插针模拟K线预览：根据当前价格/最低最高/升降/起止时间生成模拟走势
+const klinePreview = computed(() => {
+  const f: any = state.ruleForm;
+  const min = Number(f.minPrice);
+  const max = Number(f.maxPrice);
+  const cur = Number(f.price);
+  if (!Number.isFinite(min) || !Number.isFinite(max) || min <= 0 || max <= 0) {
+    return null;
+  }
+  const open = Number.isFinite(cur) && cur > 0 ? cur : (min + max) / 2;
+  const target = Number(f.operation) > 0 ? max : min;
+  let duration = 10;
+  try {
+    if (f.fromDate && f.fromTime && f.toDate && f.toTime) {
+      const s = new Date(f.fromDate).getTime() + new Date(f.fromTime).getTime() % 86400000;
+      const e = new Date(f.toDate).getTime() + new Date(f.toTime).getTime() % 86400000;
+      if (Number.isFinite(s) && Number.isFinite(e) && e > s) {
+        duration = Math.max(1, Math.round((e - s) / 60000));
+      }
+    }
+  } catch (e) {
+    duration = 10;
+  }
+  return {
+    symbol: f.symbol || '',
+    openPrice: open,
+    targetPrice: target,
+    durationMinutes: duration,
+    direction: target >= open ? 'up' : 'down',
+    height: 330,
+  };
+});
 
 // 定义子组件向父组件传值/事件
 const emit = defineEmits(['refresh']);
@@ -334,5 +376,33 @@ onMounted(() => {
     border-radius: var(--el-input-border-radius, var(--el-border-radius-base));
     padding: 5px;
   }
+}
+</style>
+
+<style scoped>
+.kline-preview-panel {
+  margin-top: 18px;
+  padding: 12px;
+  background: #fafafa;
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+}
+.kline-preview-panel-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 8px;
+}
+.kline-preview-empty {
+  margin-top: 18px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #909399;
+  background: #fafafa;
+  border: 1px dashed #dcdfe6;
+  border-radius: 6px;
+  font-size: 13px;
 }
 </style>

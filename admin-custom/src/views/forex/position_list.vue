@@ -196,7 +196,7 @@
       >
       </el-pagination>
 
-    <el-dialog v-model="controlDialog.visible" title="外汇订单单控（按订单控制收益率/走势）" width="560px">
+    <el-dialog v-model="controlDialog.visible" title="外汇订单单控（按订单控制收益率/走势）" width="900px">
       <el-form label-width="130px">
         <el-form-item label="订单信息">
           <span>{{ controlDialog.login }} / {{ controlDialog.symbol }} / {{ controlDialog.direction === 0 ? '买入' : '卖出' }}</span>
@@ -239,6 +239,13 @@
           <el-input v-model="controlDialog.remark" placeholder="选填" />
         </el-form-item>
       </el-form>
+      <div class="forex-kline-preview-panel">
+        <div class="forex-kline-preview-title">拉盘/砸盘 K线时长演变（{{ controlDialog.durationMinutes }} 分钟）</div>
+        <KlinePreview v-if="forexPreview" v-bind="forexPreview" :height="330" />
+        <div class="forex-kline-preview-empty" v-else>
+          填写「目标价 / 拉高拉低点数 / 目标收益率」后，这里会显示该订单的模拟K线走势
+        </div>
+      </div>
       <template #footer>
         <el-button @click="controlDialog.visible = false">取消</el-button>
         <el-button v-if="controlDialog.active" type="warning" @click="cancelControl">取消单控</el-button>
@@ -252,7 +259,8 @@
 </template>
 
 <script setup lang="ts" name="position_list">
-import { defineAsyncComponent, reactive, onMounted, ref } from 'vue';
+import { computed, defineAsyncComponent, reactive, onMounted, ref } from 'vue';
+import KlinePreview from '/@/components/klinePreview/KlinePreview.vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import { usePositionApi } from '/@/api/position';
 
@@ -391,17 +399,52 @@ const controlDialog = reactive({
   targetPrice: null as any,
   points: null as any,
   pointMode: 'pip' as any,
+  openPrice: 0 as any,
+  leverage: 100 as any,
+  digits: 5 as any,
   durationMinutes: 1,
   trend: 'auto',
   pushMarket: 1,
   remark: '',
   active: false,
 });
+const forexPreview = computed(() => {
+  const open = Number(controlDialog.openPrice);
+  if (!Number.isFinite(open) || open <= 0) return null;
+  const tp = Number(controlDialog.targetPrice);
+  const pts = Number(controlDialog.points);
+  const rate = Number(controlDialog.targetRate);
+  let target: number | null = null;
+  if (Number.isFinite(tp) && tp > 0) {
+    target = tp;
+  } else if (Number.isFinite(pts) && pts !== 0) {
+    const digits = Number(controlDialog.digits) || 5;
+    const pip = controlDialog.pointMode === 'pip' ? Math.pow(10, -(digits - 1)) : 1;
+    target = open + pts * pip;
+  } else if (Number.isFinite(rate) && rate !== 0) {
+    const dir = controlDialog.direction === 0 ? 1 : -1;
+    const lev = Number(controlDialog.leverage) || 100;
+    target = open * (1 + (rate / 100 / lev) * dir);
+  }
+  if (target === null || !Number.isFinite(target) || target <= 0) return null;
+  return {
+    symbol: controlDialog.symbol,
+    openPrice: open,
+    targetPrice: target,
+    durationMinutes: controlDialog.durationMinutes || 10,
+    direction: target >= open ? 'up' : 'down',
+    height: 430,
+  };
+});
+
 const openControl = (row: any) => {
   controlDialog.positionId = row.id;
   controlDialog.login = row.login;
   controlDialog.symbol = row.symbol;
   controlDialog.direction = row.direction;
+  controlDialog.openPrice = Number(row.openPrice || 0);
+  controlDialog.leverage = Number(row.leverage || 100);
+  controlDialog.digits = Number(row.digits || (String(row.symbol || '').toUpperCase().endsWith('JPY') ? 3 : 5));
   controlDialog.targetRate = 30;
   controlDialog.targetPrice = null;
   controlDialog.points = null;
@@ -472,3 +515,32 @@ onMounted(() => {
   getPage();
 });
 </script>
+
+<style scoped>
+.forex-kline-preview-panel {
+  margin-top: 14px;
+  padding: 10px;
+  background: #fafafa;
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+}
+.forex-kline-preview-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 8px;
+}
+.forex-kline-preview-empty {
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #909399;
+  background: #fff;
+  border: 1px dashed #dcdfe6;
+  border-radius: 6px;
+  font-size: 13px;
+  padding: 0 20px;
+  text-align: center;
+}
+</style>

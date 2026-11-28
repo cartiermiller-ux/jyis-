@@ -15,3 +15,7 @@
 | H5 登录浮层/行情等修复 | h5-custom/src/（对应最终构建 h5-custom/dist/） |
 
 > 历史补丁源码仍保留在 customizations/java-patches/，方便对照；实际可编译源码以 ackend/ 为准。
+## 2026-11-28 19:00 新增
+- H5 K线实时刷新：外汇/合约K线组件改为每2秒拉取；外汇K线改走 market 模拟数据；后端每秒推送模拟价并覆盖真实行情。
+- 后台K线预览：行情控制→插针设置表单下方新增「模拟拉盘走势预览」；外汇订单单控、永续合约订单单控弹窗改为上下布局（上设置、下K线时长演变预览，带涨跌波动蜡烛图）。
+- 对应源码：`admin-custom/src/views/kline_control/klineControlIndex.vue`、`admin-custom/src/views/forex/position_list.vue`、`admin-custom/src/views/swap/orderEntrustPage.vue`、`admin-custom/src/components/klinePreview/KlinePreview.vue`；`h5-custom/src/...`；`backend/market/.../BinanceController.java`、`TeachingScenarioService.java`、`ApplicationEvent.java`、`backend/user/.../ForexController.java`。

@@ -139,8 +139,12 @@ export default {
     let that = this;
     that.getHistoryDataV2();
     that.subMarket();
-
-
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+    }
+    this.intervalId = setInterval(() => {
+      that.getHistoryDataV2();
+    }, 2000);
   },
   methods:{
     updateKlineData(data){

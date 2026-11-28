@@ -178,6 +178,23 @@ public class ForexController {
                 kline_type=1;
             }
 
+            // [教学行情模拟] 优先走 market 的K线接口，market 端会叠加教学模拟价（拉盘/砸盘）
+            try {
+                String marketUrl = "http://127.0.0.1:6004/market/market/forex/v3/kline?symbol="
+                        + java.net.URLEncoder.encode(code, "UTF-8") + "&interval="
+                        + java.net.URLEncoder.encode(interval, "UTF-8");
+                String marketResp = HttpClientUtil.get(marketUrl);
+                JSONObject marketJo = JSONObject.parseObject(marketResp);
+                JSONArray marketList = marketJo == null ? null : marketJo.getJSONArray("data");
+                if (marketList != null && !marketList.isEmpty()) {
+                    MessageResult mr = MessageResult.success();
+                    mr.setData(marketList);
+                    return mr;
+                }
+            } catch (Exception ignore) {
+                // market 不可用时回退到原外部行情接口
+            }
+
             JSONObject jo=new JSONObject();
             String trace= GeneratorUtil.getUUID();
             jo.put("trace",trace);

@@ -169,21 +169,13 @@ export default {
     that.subMarket();
     that.changeInterval(1);
 
-    if (!this.intervalId||this.intervalId==null) {
-      if (this.intervalId) {
-        clearInterval(this.intervalId);
-      }
-      this.intervalId = setInterval(() => {
-
-        const now = new Date();
-        if(now.getSeconds() === 0){
-          console.log("当前时间是每分钟第0秒");
-          that.getHistoryDataV2();
-        }
-
-
-      }, 1000);
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
     }
+    // [K线实时刷新] 每2秒拉取一次K线，保证拉盘/砸盘时K线明显波动（原为每60秒）
+    this.intervalId = setInterval(() => {
+      that.getHistoryDataV2();
+    }, 2000);
 
 
   },

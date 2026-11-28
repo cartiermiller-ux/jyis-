@@ -297,12 +297,19 @@ public class TeachingScenarioService {
                     continue;
                 }
                 double price = priceOf(s, now);
+                long bucket = now - (now % 60000L);
+                double open = priceOf(s, bucket);
+                double high = Math.max(open, price);
+                double low = Math.min(open, price);
                 String p = BigDecimal.valueOf(price).setScale(6, RoundingMode.HALF_UP).toPlainString();
+                String po = BigDecimal.valueOf(open).setScale(6, RoundingMode.HALF_UP).toPlainString();
+                String ph = BigDecimal.valueOf(high).setScale(6, RoundingMode.HALF_UP).toPlainString();
+                String pl = BigDecimal.valueOf(low).setScale(6, RoundingMode.HALF_UP).toPlainString();
                 JSONObject k = new JSONObject();
-                k.put("t", now);
-                k.put("o", p);
-                k.put("h", p);
-                k.put("l", p);
+                k.put("t", bucket);
+                k.put("o", po);
+                k.put("h", ph);
+                k.put("l", pl);
                 k.put("c", p);
                 k.put("v", 0);
                 JSONObject msg = new JSONObject();
@@ -322,6 +329,65 @@ public class TeachingScenarioService {
             log.warn("[teach] pushCoinScenarioQuotes failed: {}", e.getMessage());
         }
     }
+    /** 每秒把生效中的外汇模拟价通过 WebSocket 推送给 H5（外汇K线实时刷新用） */
+    @Scheduled(fixedRate = 1000)
+    public void pushForexScenarioQuotes() {
+        try {
+            long now = System.currentTimeMillis();
+            long tickSec = (now / 60000L) * 60L;
+            for (Scenario s : scenarios.values()) {
+                if (!"forex".equals(s.kind) || !s.active(now)) {
+                    continue;
+                }
+                double price = priceOf(s, now);
+                String p = BigDecimal.valueOf(price).setScale(6, RoundingMode.HALF_UP).toPlainString();
+                JSONObject data = new JSONObject();
+                data.put("code", s.symbol);
+                data.put("price", p);
+                data.put("tick_time", tickSec);
+                data.put("volume", "0");
+                JSONObject msg = new JSONObject();
+                msg.put("data", data);
+                JSONObject obj = new JSONObject();
+                obj.put("cmd", "finance_kline");
+                obj.put("coin", s.symbol);
+                obj.put("msgTxt", msg.toJSONString());
+                webSocket.sendAllMessage(obj.toJSONString());
+            }
+        } catch (Exception e) {
+            log.warn("[teach] pushForexScenarioQuotes failed: {}", e.getMessage());
+        }
+    }
+
+    /** 真实外汇行情推送到达时，若有模拟场景则把价格改写为模拟价（避免真实价覆盖 K线） */
+    public void rewriteForexKlineMessage(JSONObject obj, String code) {
+        Scenario s = getActive("forex", code == null ? null : code.toUpperCase());
+        if (s == null) {
+            return;
+        }
+        try {
+            long now = System.currentTimeMillis();
+            long tickSec = (now / 60000L) * 60L;
+            double price = priceOf(s, now);
+            String p = BigDecimal.valueOf(price).setScale(6, RoundingMode.HALF_UP).toPlainString();
+            Object raw = obj.get("msgTxt");
+            if (raw == null) return;
+            JSONObject root = JSONObject.parseObject(raw.toString());
+            JSONObject data = root.getJSONObject("data");
+            if (data == null) {
+                data = new JSONObject();
+                root.put("data", data);
+            }
+            data.put("code", code);
+            data.put("price", p);
+            data.put("tick_time", tickSec);
+            data.put("volume", "0");
+            obj.put("msgTxt", root.toJSONString());
+        } catch (Exception e) {
+            log.warn("[teach] rewriteForexKlineMessage failed: {}", e.getMessage());
+        }
+    }
+
     /** 把真实行情推送消息改写为当前模拟价（供 BinanceV2024Controller 推送前调用） */
     public void rewriteKlineMessage(JSONObject obj, String coin) {
         Scenario s = getActive("coin", coin == null ? null : coin.toLowerCase());
@@ -330,12 +396,19 @@ public class TeachingScenarioService {
         }
         long now = System.currentTimeMillis();
         double price = priceOf(s, now);
+        long bucket = now - (now % 60000L);
+        double open = priceOf(s, bucket);
+        double high = Math.max(open, price);
+        double low = Math.min(open, price);
         String p = BigDecimal.valueOf(price).setScale(6, RoundingMode.HALF_UP).toPlainString();
+        String po = BigDecimal.valueOf(open).setScale(6, RoundingMode.HALF_UP).toPlainString();
+        String ph = BigDecimal.valueOf(high).setScale(6, RoundingMode.HALF_UP).toPlainString();
+        String pl = BigDecimal.valueOf(low).setScale(6, RoundingMode.HALF_UP).toPlainString();
         JSONObject k = new JSONObject();
-        k.put("t", now);
-        k.put("o", p);
-        k.put("h", p);
-        k.put("l", p);
+        k.put("t", bucket);
+        k.put("o", po);
+        k.put("h", ph);
+        k.put("l", pl);
         k.put("c", p);
         k.put("v", 0);
         JSONObject msg = new JSONObject();

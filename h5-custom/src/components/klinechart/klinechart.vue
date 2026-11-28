@@ -141,8 +141,13 @@ export default {
     that.getHistoryDataV2();
     that.subMarket();
     that.changeInterval(1);
-
-
+    // [K线实时刷新] 每2秒拉取一次K线（合约页原来只在进入时拉取，靠WS推送）
+    if (this.intervalId) {
+      clearInterval(this.intervalId);
+    }
+    this.intervalId = setInterval(() => {
+      that.getHistoryDataV2();
+    }, 2000);
   },
   methods:{
     updateKlineData(data){

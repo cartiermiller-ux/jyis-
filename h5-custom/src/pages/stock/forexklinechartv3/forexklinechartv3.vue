@@ -146,15 +146,8 @@ export default {
         clearInterval(this.intervalId);
       }
       this.intervalId = setInterval(() => {
-
-        const now = new Date();
-        if(now.getSeconds() === 0){
-          console.log("当前时间是每分钟第0秒");
-          that.getHistoryDataV2();
-        }
-
-
-      }, 1000);
+      that.getHistoryDataV2();
+    }, 2000);
     }
 
 

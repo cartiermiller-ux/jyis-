@@ -48,6 +48,9 @@ public class ApplicationEvent implements ApplicationListener<ContextRefreshedEve
     @Resource
     private BIBMarketService bibMarketService;
 
+    @Resource
+    private com.e4.teach.TeachingScenarioService teachingScenarioService;
+
     public static boolean isSeconds0(Long timestamp) {
         //timestamp = timestamp * 1000;
         Calendar cal = Calendar.getInstance();
@@ -275,6 +278,16 @@ public class ApplicationEvent implements ApplicationListener<ContextRefreshedEve
                 JSONObject obj = new JSONObject();
                 obj.put("cmd", "finance_kline");//业务类型
                 obj.put("msgTxt", json.toJSONString());//消息内容
+                // [教学行情模拟] 有模拟场景时用模拟价覆盖真实外汇推送，避免真实行情把K线拉回
+                try {
+                    JSONObject dataJo = json.getJSONObject("data");
+                    String forexCode = dataJo == null ? null : dataJo.getString("code");
+                    if (teachingScenarioService.isActive("forex", forexCode)) {
+                        teachingScenarioService.rewriteForexKlineMessage(obj, forexCode);
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
                 //msgWebSocket.s(new TextMessage(obj.toJSONString()));//uniapp打包app推送
                 webSocket2.sendAllMessage(obj.toJSONString());
 
